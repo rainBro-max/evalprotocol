@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Downloaded third-party data (fetched and SHA256-verified at runtime)
+data/
+*.csv
+
+# Generated results and local notes
+output/
+results/
+*.log
+iteration_log.txt
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

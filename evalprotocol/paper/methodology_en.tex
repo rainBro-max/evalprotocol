@@ -1,0 +1,440 @@
+% ============================================================================
+% DRAFT — methods/protocol paper.  Compile with pdflatex (no CJK packages).
+% REFERENCES were verified on 2026-12-10 against Crossref and publisher
+% records (JMLR, JSTOR, APA, Taylor & Francis, Springer); see REFERENCES.note.
+% ============================================================================
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\hyphenation{al-go-rithm}
+
+\title{An Executable, Truth-Isolated Evaluation Protocol for\\
+Stochastic Algorithm Comparison: Design, Enforcement, and Claim Auditing}
+
+\author{Anonymous Author(s)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Simulation-based algorithm comparisons are vulnerable to four recurring failure
+modes: ground-truth leakage into the candidate algorithm, selection bias from
+reusing one instance set for design and reporting, incomparable computational
+cost, and conclusions that are not supported by paired statistical inference.
+We present an executable evaluation protocol that turns these requirements into
+enforced machinery rather than reporting guidelines. The protocol seals truth
+in a parent process, exposes to each algorithm a view containing only public
+inputs, dispatches execution through a static source guard and an optional
+process-isolated runner, partitions paired instances into disjoint development,
+validation, and test splits, charges every objective evaluation to a hard
+budget, separates between-instance difficulty variance from within-instance
+algorithm stochasticity, conditions primary metrics on an instance-level
+validity mask, and applies paired Wilcoxon tests with Holm correction, Cliff's
+delta, and paired bootstrap intervals. A claim ledger admits a manuscript claim
+only if its numbers resolve to a computed test-split measurement. We release a
+reference implementation and a runnable demonstration in which a candidate
+algorithm shows a 44\% lower mean RMSE yet fails to obtain statistical
+support after correction ($p_{\mathrm{Holm}}=0.679$, 95\% CI
+$[-3.25,\,0.06]$) --- illustrating
+why enforcement, rather than disclosure, is needed. A second case study on a
+public real-world UWB data set (2{,}210 measurements in 19 trajectories)
+uncovers two defects that the protocol catches automatically: the released
+test file is a strict subset of the released training file (660/660 rows), and
+four CSV columns encode ground truth and are withheld from algorithms. Under
+group-disjoint splits, a robust variant reduces test RMSE by 8.1\% with a
+paired interval excluding zero, yet its Holm-corrected $p=0.0625$ keeps the
+significance claim inadmissible. The protocol is domain-independent and
+directly applicable to localisation, optimisation, and other stochastic
+simulation studies.
+\end{abstract}
+
+\begin{IEEEkeywords}
+evaluation protocol, truth isolation, paired statistical inference,
+reproducibility, selection bias, multiple comparison correction, simulation
+methodology
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Simulation studies compare stochastic algorithms by running them on generated
+instances and reporting aggregate error. The credibility of such comparisons
+rests on conditions that are routinely left to author discretion: whether the
+candidate algorithm can access the generative truth, whether the instances used
+to tune the algorithm are also used to report it, whether competing algorithms
+receive comparable computational budgets, and whether an observed mean
+difference survives paired inference. When these conditions are violated, the
+reported ranking can be an artefact of the evaluation rather than of the
+algorithm.
+
+We identify four failure modes that recur across simulation-based algorithm
+literature and that are individually known but rarely addressed together:
+
+\begin{enumerate}
+  \item \emph{Truth leakage.} A candidate algorithm receives, directly or
+  indirectly, the true locations, the noise-free distances, or the random seed
+  that regenerates them.
+  \item \emph{Selection bias.} The same instance set is used to design, select,
+  and report an algorithm, so the reported metric is an optimised quantity.
+  \item \emph{Cost incomparability.} Iterative algorithms are allowed far more
+  objective evaluations than closed-form baselines, or cost is reported only as
+  wall-clock time on one machine.
+  \item \emph{Inference gaps.} A lower mean is reported without paired tests,
+  without correction for multiple baselines, or without effect sizes and
+  intervals; stochasticity across restarts is conflated with difficulty across
+  instances.
+\end{enumerate}
+
+Existing guidelines address these issues as \emph{recommendations}. We argue
+that recommendations are insufficient because they can be silently violated
+without changing the reported numbers. We therefore formulate an
+\emph{executable protocol}: a set of enforcement points built into the
+evaluation path such that violating a rule either raises an error or makes the
+claim inadmissible.
+
+The contributions of this paper are:
+\begin{itemize}
+  \item a formal separation of public inputs, sealed truth, and an
+  instance-level validity mask (Section~\ref{sec:model});
+  \item two enforcement levels for truth isolation, including a process
+  boundary that never receives the truth object (Section~\ref{sec:isolation});
+  \item a split discipline and paired-instance design that makes selection
+  bias structurally impossible within the protocol (Section~\ref{sec:splits});
+  \item a dual variance decomposition and a hard budget meter that make
+  cost and stochasticity auditable (Sections~\ref{sec:variance}--\ref{sec:budget});
+  \item a claim ledger that rejects manuscript statements whose numbers cannot
+  be resolved to measurements (Section~\ref{sec:claim});
+  \item a reference implementation and a demonstration showing that a large
+  apparent improvement can fail the protocol's inference gate
+  (Section~\ref{sec:demo});
+  \item a real-data case study on a public UWB benchmark in which the protocol
+  detects released-split leakage, blocks truth-bearing columns, and withholds
+  a significance claim despite an 8\% lower mean error
+  (Section~\ref{sec:acl}).
+\end{itemize}
+
+\section{Related work}
+\label{sec:related}
+
+Statistical comparison of algorithms on multiple data sets has an established
+literature: paired non-parametric tests and multiple-comparison correction are
+recommended in preference to repeated unpaired $t$-tests
+\cite{demsar2006,wilcoxon1945,holm1979,friedman1937}. Effect sizes such as
+Cliff's delta and bootstrap confidence intervals are increasingly recommended
+as complements to $p$-values \cite{cliff1993,efron1993}. In wireless sensor
+network localisation, evaluation protocols typically define a scenario, a
+noise model, and a set of baseline algorithms, but rarely enforce truth
+isolation or budget parity. Benchmarking work in machine learning and
+optimisation has emphasised reproducible splits and paired seeds, yet the
+implementation of these principles remains ad hoc. Our work differs in that
+the protocol is a runnable artefact: rules are enforced by code paths, not
+described in a methods section.
+
+\section{Protocol design}
+\label{sec:protocol}
+
+\subsection{Formal model}
+\label{sec:model}
+
+An instance is a tuple
+\begin{equation}
+  I_s = (\mathcal{X}_s,\ \mathcal{T}_s,\ m_s),\qquad s\in\mathcal{S},
+\end{equation}
+where $\mathcal{X}_s$ is the set of inputs visible to an algorithm (e.g.\ anchor
+coordinates and noisy ranges), $\mathcal{T}_s$ is the sealed truth (e.g.\ true
+node positions), and $m_s\in\{0,1\}^n$ is a validity mask marking which of the
+$n$ targets are identifiable from $\mathcal{X}_s$. The mask is a property of
+the instance, not of the algorithm: all algorithms receive identical masks, so
+differences in coverage cannot be credited to any algorithm.
+
+An algorithm is a function $a: \mathcal{V}\times B \rightarrow \hat{\mathcal{T}}$
+where $\mathcal{V}$ is a \emph{view} exposing only $\mathcal{X}_s$, and $B$ is a
+budget meter. Scoring is a separate function
+$\sigma: (I_s,\hat{\mathcal{T}})\rightarrow \mathbb{R}^k$ evaluated in a context
+that holds $\mathcal{T}_s$ but is never reachable from $a$.
+
+\subsection{Truth isolation and its threat model}
+\label{sec:isolation}
+
+Enforcement has two levels.
+
+\emph{Level 1, static guard.} Before execution, the algorithm's source is
+parsed into an abstract syntax tree. Imports of file, network, process, or
+interpreter-inspection modules are rejected; calls to \texttt{open},
+\texttt{eval}, \texttt{exec}, and related builtins are rejected; attribute names
+matching sealed-state prefixes (e.g.\ \texttt{truth}, \texttt{vault},
+\texttt{instance}) are rejected. AST inspection, rather than substring
+matching, avoids false positives in comments and strings. In the MATLAB
+reference configuration the analogous guard rejects functions that read files,
+change directory, call \texttt{rng}, or invoke dynamic evaluation, and a
+runtime hash check verifies that the working directory was not modified.
+
+\emph{Level 2, process isolation.} The algorithm executes in a spawned child
+process. Its input queue carries only a deep copy of the public view and a
+numeric seed; the truth object and scorer remain in the parent. Results are
+returned through an output queue and scored in the parent.
+
+We state the threat model explicitly. Level~1 blocks accidental and ordinary
+deliberate leakage and is cheap enough for every trial. Level~2 prevents the
+child from observing sealed state through normal language constructs. Neither
+level defends against an adversary with arbitrary code execution and knowledge
+of interpreter internals; that setting requires a language-level capability
+system or hardware isolation and is out of scope.
+
+\subsection{Paired instances and split discipline}
+\label{sec:splits}
+
+The instance set is partitioned into disjoint subsets $\mathcal{D}$ (development),
+$\mathcal{V}$ (validation), and $\mathcal{T}$ (test) with seed ranges that must
+not overlap; the protocol raises an error otherwise. All algorithms are
+evaluated on the \emph{same} seeds within a split, so scenario difficulty is a
+shared nuisance factor. Algorithm design and selection use $\mathcal{D}$ and
+$\mathcal{V}$; every number in the report is computed from $\mathcal{T}$. This
+is a structural rule in the orchestrator: the reporting entry point accepts a
+test-split result object only.
+
+\subsection{Dual variance decomposition}
+\label{sec:variance}
+
+Each instance is evaluated $r$ times with independent random streams. For
+algorithm $a$ on instance $s$, let $\bar{e}_{a,s}$ be the mean error over
+restarts and $s_{a,s}$ their standard deviation. We report
+\begin{equation}
+  \mathrm{BetweenSD}_a = \mathrm{sd}_s(\bar{e}_{a,s}),\qquad
+  \mathrm{WithinSD}_a = \frac{1}{|\mathcal{T}|}\sum_{s} s_{a,s}.
+\end{equation}
+The first quantity describes how much scores move when the \emph{scenario}
+changes and is common to all algorithms on paired instances. The second
+quantifies the algorithm's own randomness. Reporting a single standard
+deviation conflates the two and can make a deterministic but fragile algorithm
+look stable, or a stochastic but robust algorithm look inconsistent.
+
+\subsection{Budget accounting}
+\label{sec:budget}
+
+Every evaluation of a shared objective is charged to a meter with a hard cap
+$C$ and tolerance $\tau$:
+\begin{equation}
+  B\leftarrow B+n,\qquad B>C\tau \Rightarrow \text{trial rejected}.
+\end{equation}
+A row of $n$ candidate points is charged $n$ evaluations, giving population and
+local search methods the same accounting rule. The tolerance absorbs
+structurally necessary extra evaluations without weakening the cap. Wall-clock
+time is retained as a secondary diagnostic, not as the fairness criterion.
+
+\subsection{Conditional metrics}
+\label{sec:metrics}
+
+The primary metric is conditioned on the validity mask:
+\begin{equation}
+  \mathrm{RMSE}_a = \sqrt{\frac{1}{|m_s|_+}\sum_{i:m_{s,i}=1}
+  \lVert \hat{t}_{a,s,i}-t_{s,i}\rVert^2}.
+\end{equation}
+An all-target RMSE is reported alongside it for transparency, but it is not
+the primary metric: targets that cannot be localised from the public inputs
+should not penalise an algorithm. Coverage $\bar{m}_s$ is reported as a
+scenario statistic, identical for all algorithms.
+
+\subsection{Paired inference}
+\label{sec:inference}
+
+For each baseline $b$, the winner's per-instance means
+$\{\bar{e}_{w,s}\}$ and the baseline's $\{\bar{e}_{b,s}\}$ are aligned on common
+seeds and compared with a two-sided Wilcoxon signed-rank test. Raw $p$-values
+across baselines are adjusted with the Holm step-down procedure at family-wise
+level $\alpha$. Cliff's delta and a paired bootstrap interval with a fixed seed
+accompany the test; the fixed seed makes intervals reproducible. A Friedman
+test across all algorithms on paired seeds provides an omnibus check. A result
+is admitted as a significant improvement only if $p_{\mathrm{Holm}}<\alpha$
+\emph{and} the paired interval lies entirely below zero.
+
+\subsection{Claim ledger}
+\label{sec:claim}
+
+A claim is a structured record containing the statement, split, metric, value,
+comparator, corrected $p$-value, effect size, and interval. Verification
+resolves each field against the computed comparison. A statement that asserts
+significance is rejected unless the inference gate passed; a statement whose
+split is not the test split is rejected. The reference implementation emits an
+audit report and a manifest containing configuration, split ranges, code
+hashes, and per-split aggregates.
+
+\section{Implementation}
+\label{sec:impl}
+
+The reference implementation\footnote{\url{https://github.com/}} exposes
+\emph{primitives}, not a monolithic pipeline. A user supplies (i) an instance
+factory, (ii) a scorer that receives sealed truth, and (iii) algorithm callables
+with signature \texttt{solve(view, budget)}. The orchestrator handles split
+validation, guard scanning, isolated dispatch, restart aggregation, budget
+enforcement, comparison, and artifact generation. A batch adapter ingests scores
+produced by an external simulator (the accompanying WSN/MATLAB testbed uses this
+path), with the caveat that the adapter must itself preserve isolation and
+budget parity. Outputs comprise a booktabs main table, an inference table, an
+auto-generated methods paragraph derived from the executed configuration, a
+claim audit, a manifest, and per-instance raw results.
+
+\section{Demonstration}
+\label{sec:demo}
+
+We run the protocol on a two-dimensional range-based localisation problem with
+distance-dependent NLOS bias. Three algorithms are compared on disjoint splits
+(6 development, 5 validation, 12 test instances, two restarts per instance,
+budget 400 evaluations). A static guard test confirms that a deliberately
+mis-designed algorithm attempting to read \texttt{view.truth} is rejected
+before execution.
+
+On the test split, the validation-selected candidate attains mean RMSE
+1.740\,m against 3.115\,m for the deterministic baseline --- a 44\% apparent
+improvement. Under the protocol's inference gate, however, the Holm-adjusted
+$p$-value is 0.6787 (raw $p=0.4238$ before correction for two baselines),
+Cliff's delta is $-0.12$ (negligible), and the paired bootstrap interval is
+$[-3.25,\,0.06]$; a Friedman test gives $p=0.558$. The
+candidate's lower mean is driven by a small number of instances, and the
+protocol refuses to label it a significant improvement. Without paired
+inference and correction, the same numbers would support a confident but
+unwarranted claim.
+
+\section{Case study: a public UWB benchmark}
+\label{sec:acl}
+
+The synthetic demonstration establishes control, but a protocol must also
+survive contact with measured data. We therefore re-ran the same enforcement
+path on the public Aircraft Cabin Localization (ACL) data set \cite{acl2026},
+which contains 2{,}210 UWB measurements from eight anchors along 19 walking
+trajectories in an aircraft-cabin mock-up. Each measurement provides noisy
+anchor ranges and a ground-truth tag position. The study is fully reproducible
+from four checksummed CSV files.
+
+\emph{Pre-execution audit.} The release contains two hazards that a
+conventional pipeline would inherit silently. First, four columns
+(\texttt{ref\_x}, \texttt{ref\_y}, \texttt{true\_range},
+\texttt{residual\_range}) encode the answer. The adapter exposes only anchor
+coordinates and measured ranges; a deliberately mis-designed algorithm that
+requests \texttt{true\_range} is rejected at run time. Second, the released
+splitting files are not disjoint: all 660 rows of \texttt{uwb\_test.csv} also
+occur in \texttt{uwb\_train.csv}, and all 19 trajectories appear on both
+sides. We therefore discard the released split and partition by trajectory:
+trajectories 1--6 for development, 7--12 for validation, and 13--19 for test.
+Grouping is essential here because consecutive samples on a trajectory are
+strongly correlated.
+
+\emph{Setup.} Three deterministic/stochastic localisers are compared: a
+least-squares grid refiner (LS), a Huber-style robust refiner (ROBUST), and a
+jittered variant (RAND). All use the same five-point grid, four refinement
+rounds and the same budget meter; mean consumption was 4{,}191 evaluations per
+instance (hard cap 8{,}000). Two independent restarts were run per trajectory.
+Missing ranges occur in a substantial fraction of measurements: trajectory
+coverage ranges from 0.196 to 0.986, so the primary RMSE is conditional on the
+instance-level validity mask. Coverage is identical for all three algorithms
+and cannot be credited to any of them.
+
+\emph{Results.} ROBUST was selected on the development split and confirmed on
+validation. Table~\ref{tab:aclmain} reports the held-out test results: mean
+RMSE 1.102\,m versus 1.200\,m for LS (8.1\% lower) and 1.222\,m for RAND
+(9.8\% lower). The between-instance SD (0.365\,m) exceeds the within-instance
+SD (0.000\,m for both deterministic methods, 0.020\,m for RAND), showing that
+scenario difficulty, not algorithmic randomness, dominates the spread.
+Table~\ref{tab:aclstats} gives paired inference over seven test trajectories.
+The paired intervals lie entirely below zero, Cliff's $\delta$ is $-0.29$ and
+$-0.35$, and the Friedman test rejects equal ranks ($p=0.028$), yet the
+Holm-adjusted Wilcoxon $p$ is 0.0625 for both baselines. Because the protocol
+requires \emph{both} a corrected $p<\alpha$ and an interval below zero, the
+claim of a significant improvement is not admitted. A loose row-level
+analysis of the same predictions (1{,}630 pooled rows per algorithm, unpaired
+Welch test) yields $p=0.32$ and $p=0.16$: it detects nothing. The two analyses
+therefore disagree in opposite directions --- the loose test is underpowered
+because it treats correlated rows as independent, while the protocol finds a
+consistent paired effect but still withholds the significance label after
+multiplicity correction at $n=7$. Reporting only the 8\% mean difference would
+have overstated what the evidence supports.
+
+\begin{table}[t]
+\centering
+\caption{ACL test trajectories: paired instances, two restarts, conditional RMSE.}
+\label{tab:aclmain}
+\begin{tabular}{lrrrr}
+\toprule
+Algorithm & Mean (m) & Between-SD & Within-SD & Mean NFE \\
+\midrule
+ROBUST & 1.102 & 0.365 & 0.000 & 4191 \\
+LS     & 1.200 & 0.388 & 0.000 & 4191 \\
+RAND   & 1.222 & 0.386 & 0.020 & 4191 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{ACL paired inference on seven test trajectories (Wilcoxon, Holm-adjusted).}
+\label{tab:aclstats}
+\begin{tabular}{lrrrrr}
+\toprule
+Baseline & Improv.\ \% & $p_{\mathrm{Holm}}$ & Cliff's $\delta$
+ & 95\% CI of $\Delta$ (m) & Admitted \\
+\midrule
+LS   & 8.1 & 0.0625 & $-0.29$ & $[-0.190,\,-0.027]$ & no \\
+RAND & 9.8 & 0.0625 & $-0.35$ & $[-0.239,\,-0.030]$ & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and limitations}
+\label{sec:limits}
+
+The protocol makes a comparison \emph{well-formed}; it does not make an
+algorithm novel, a simulator realistic, or a dataset representative. In
+particular:
+
+\begin{itemize}
+  \item The protocol cannot make instances representative. The real-data case
+  covers one cabin environment and seven test trajectories; conclusions remain
+  conditional on the supplied instances, and a non-admitted claim at $n=7$ is
+  not evidence of equivalence.
+  \item Static guards are language-specific and cannot guarantee adversarial
+  safety. Process isolation mitigates but does not eliminate side channels.
+  \item Paired Wilcoxon tests have low power at small $n$; a non-significant
+  result means \emph{not demonstrated}, not \emph{equivalent}. Power analysis
+  should precede the study.
+  \item Budget parity is defined by the objective-evaluation meter; algorithms
+  that bypass the shared objective cannot be compared by this criterion and
+  must be excluded or separately accounted for.
+  \item The claim ledger checks numerical consistency, not semantic truth. A
+  claim may be arithmetically consistent and still be poorly worded.
+\end{itemize}
+
+These limitations are properties of evaluation methodology, not defects of the
+implementation. Reporting them alongside results is part of the protocol.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented an executable evaluation protocol for stochastic algorithm
+comparison that enforces truth isolation, split discipline, budget parity,
+conditional metrics, variance decomposition, paired inference, and claim
+auditing. A synthetic demonstration shows that the protocol can overturn an
+apparently strong improvement; a public real-data case shows that it also
+detects released-split leakage and withholds an unsupported significance
+claim. We see the main value not in any single
+component --- most are individually known --- but in making them mandatory
+execution paths, so that a comparative study is auditable by construction.
+
+\section*{References}
+% ---------------------------------------------------------------------------
+% Verified 2026-12-10: Crossref DOI records for Wilcoxon, Friedman, Cliff and
+% Efron/Tibshirani; JMLR publisher page for Demšar; JSTOR/Scand. J. Statist.
+% record for Holm (no Crossref DOI). Zenodo API for the ACL data set.
+% ---------------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{demsar2006} Demšar J. Statistical comparisons of classifiers over multiple data sets. \emph{Journal of Machine Learning Research}, 2006, 7(1):1--30. \url{https://jmlr.org/papers/v7/demsar06a.html}
+\bibitem{wilcoxon1945} Wilcoxon F. Individual comparisons by ranking methods. \emph{Biometrics Bulletin}, 1945, 1(6):80--83. doi:10.2307/3001968.
+\bibitem{holm1979} Holm S. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 1979, 6(2):65--70. \url{https://www.jstor.org/stable/4615733}
+\bibitem{friedman1937} Friedman M. The use of ranks to avoid the assumption of normality implicit in the analysis of variance. \emph{Journal of the American Statistical Association}, 1937, 32(200):675--701. doi:10.1080/01621459.1937.10503522.
+\bibitem{cliff1993} Cliff N. Dominance statistics: ordinal analyses to answer ordinal questions. \emph{Psychological Bulletin}, 1993, 114(3):494--509. doi:10.1037/0033-2909.114.3.494.
+\bibitem{efron1993} Efron B, Tibshirani RJ. \emph{An Introduction to the Bootstrap}. New York: Chapman \& Hall, 1993. ISBN 978-0-412-04231-7. doi:10.1007/978-1-4899-4541-9.
+\bibitem{acl2026} TUD-ITVS and Schwarzbach P. Aircraft Cabin Localization (ACL) Dataset. Zenodo, 2026. doi:10.5281/zenodo.18373850. \url{https://github.com/TUD-ITVS/ACL-dataset}
+\end{thebibliography}
+
+\end{document}

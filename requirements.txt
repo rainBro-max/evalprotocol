@@ -1,0 +1,7 @@
+# Runtime
+scipy>=1.10          # optional: exact Wilcoxon / Friedman tests; framework degrades gracefully
+
+# Development / reproduction
+pytest>=7.0
+
+# Python >= 3.9, all other modules use the standard library only.

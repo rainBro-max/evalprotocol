@@ -16,7 +16,7 @@
 创建后 GitHub 会显示一段命令，在 Git Bash 里执行（把 `rainBro-max` 换成你的 GitHub 用户名）：
 
 ```bash
-cd /d/matlab/locationPy/evalprotocol-release
+cd D:\matlab\locationPy\evalprotocol-release
 git remote add origin https://github.com/rainBro-max/evalprotocol.git
 git branch -M main
 git push -u origin main
@@ -72,7 +72,7 @@ url: "https://doi.org/10.5281/zenodo.你的DOI"
 然后提交：
 
 ```bash
-cd /d/matlab/locationPy/evalprotocol-release
+cd D:\matlab\locationPy\evalprotocol-release
 git add CITATION.cff
 git commit -m "Add real author and DOI metadata"
 git push

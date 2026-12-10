@@ -13,11 +13,11 @@
    这三个文件本地已经准备好了，勾选会造成冲突。
 4. 选择 Public（论文可复现必须是公开仓库），点 Create repository。
 
-创建后 GitHub 会显示一段命令，在 Git Bash 里执行（把 `USERNAME` 换成你的 GitHub 用户名）：
+创建后 GitHub 会显示一段命令，在 Git Bash 里执行（把 `rainBro-max` 换成你的 GitHub 用户名）：
 
 ```bash
 cd /d/matlab/locationPy/evalprotocol-release
-git remote add origin https://github.com/USERNAME/evalprotocol.git
+git remote add origin https://github.com/rainBro-max/evalprotocol.git
 git branch -M main
 git push -u origin main
 ```
@@ -25,7 +25,7 @@ git push -u origin main
 如果 push 时要求登录：GitHub 已不再接受账号密码，需要用 **Personal Access Token**。
 在 https://github.com/settings/tokens 生成（勾选 `repo` 权限），把 token 当作密码粘贴。
 
-推送完成后，浏览器打开 `https://github.com/USERNAME/evalprotocol` 确认文件都在。
+推送完成后，浏览器打开 `https://github.com/rainBro-max/evalprotocol` 确认文件都在。
 
 ---
 
@@ -65,7 +65,7 @@ authors:
   - family-names: "你的姓"
     given-names: "你的名"
     affiliation: "你的单位"
-repository-code: "https://github.com/USERNAME/evalprotocol"
+repository-code: "https://github.com/rainBro-max/evalprotocol"
 url: "https://doi.org/10.5281/zenodo.你的DOI"
 ```
 
@@ -91,7 +91,7 @@ git push
 
 | 论文中的标记 | 替换成 |
 |---|---|
-| `CODE_REPOSITORY_URL_PLACEHOLDER` | `https://github.com/USERNAME/evalprotocol` |
+| `CODE_REPOSITORY_URL_PLACEHOLDER` | `https://github.com/rainBro-max/evalprotocol` |
 | `CODE_DOI_PLACEHOLDER` | `https://doi.org/10.5281/zenodo.你的DOI` |
 
 ---

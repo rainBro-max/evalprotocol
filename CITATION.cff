@@ -4,9 +4,8 @@ title: "EvalProtocol: An Executable, Truth-Isolated Evaluation Protocol for Stoc
 abstract: "A domain-independent evaluation protocol that enforces truth isolation, disjoint splits, budget parity, paired inference and claim auditing as executable code paths."
 type: software
 authors:
-  - family-names: "Author"
-    given-names: "Anonymous"
-    affiliation: "[Affiliation to be completed]"
+  - family-names: "Han"
+    given-names: "Wuwei"
 version: 0.1.0
 date-released: "2026-12-10"
 license: MIT
@@ -23,9 +22,8 @@ preferred-citation:
   type: article
   title: "An Executable, Truth-Isolated Evaluation Protocol for Stochastic Algorithm Comparison: Design, Enforcement, and Claim Auditing"
   authors:
-    - family-names: "Author"
-      given-names: "Anonymous"
-      affiliation: "[Affiliation to be completed]"
+    - family-names: "Han"
+      given-names: "Wuwei"
   year: 2026
   journal: "Measurement Science and Technology"
   notes: "Manuscript under review. Replace with volume, issue and DOI after acceptance."

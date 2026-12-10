@@ -35,12 +35,24 @@ Zenodo 是 CERN 运营的长期存档平台，会给软件分配正式 DOI，期
 
 1. 打开 https://zenodo.org，点右上角 Log in，选择 **GitHub** 登录并授权。
 2. 进入 https://zenodo.org/account/settings/github/，
-   在仓库列表里找到 `evalprotocol`，把开关打开（Enable）。
-3. 打开 https://zenodo.org/me/deposits，此时会看到一个自动创建的 deposit。
-4. 点它进入编辑页，检查并补全：
-   - **Title**：已由仓库信息填充，可保留。
-   - **Authors**：把 `Author, Anonymous` 改成**你的真实姓名和单位**（这一步很重要，DOI 元数据会永久保留）。
-   - **Description**：填一段英文，例如：
+   在仓库列表里找到 `rainBro-max/evalprotocol`，把开关打开（Enable）。
+   **注意**：Zenodo 不是开关一开就归档，而是靠 GitHub 的 Release 事件触发
+   （设置页第三步原文："Go to GitHub and create a release. Zenodo will
+   automatically receive and process your release."）。
+3. 去 GitHub 创建 Release：打开
+   https://github.com/rainBro-max/evalprotocol/releases →
+   **Draft a new release** →
+   - Tag version：新建标签 `v0.1.0`
+   - Release title：`v0.1.0 - Initial release`
+   - Description：`First public release of EvalProtocol with synthetic and ACL case studies.`
+   - 点 **Publish release**。
+4. 稍等片刻，打开 https://zenodo.org/me/deposits，会看到一个由该 Release
+   自动生成的 deposit。点它进入编辑页，核对：
+   - **Title**：由仓库信息填充，可保留。
+   - **Authors**：会自动读取仓库根目录的 `CITATION.cff`，应显示 `Han, Wuwei`。
+     若显示 `Anonymous`，说明用的是旧版本，请先更新 CITATION.cff 并重新发 Release。
+     **DOI 一旦发布，作者元数据永久固定，务必 Publish 前核对。**
+   - **Description**：可填
      `Reference implementation of the evaluation protocol described in the manuscript submitted to Measurement Science and Technology. Includes truth isolation, disjoint splits, budget accounting, paired inference and claim auditing.`
    - **License**：选 MIT（和仓库 LICENSE 一致）。
    - **Keywords**：evaluation protocol, reproducibility, truth isolation, paired inference。
@@ -58,14 +70,10 @@ Zenodo 是 CERN 运营的长期存档平台，会给软件分配正式 DOI，期
 
 ### 3.1 更新仓库元数据
 
-在 `CITATION.cff` 里把三处占位改掉：
+作者已写入 `CITATION.cff`（`Han, Wuwei`，无单位）。拿到 DOI 后只需把 `url` 字段
+的占位改成真实 DOI：
 
 ```yaml
-authors:
-  - family-names: "你的姓"
-    given-names: "你的名"
-    affiliation: "你的单位"
-repository-code: "https://github.com/rainBro-max/evalprotocol"
 url: "https://doi.org/10.5281/zenodo.你的DOI"
 ```
 

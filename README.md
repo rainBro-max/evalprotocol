@@ -85,6 +85,9 @@ python -m evalprotocol.examples.claim_diagnosis
 # The five paper figures (~25 s, writes PDF + 300-dpi PNG to output/figures)
 python -m evalprotocol.examples.make_figures
 
+# Every headline number quoted in the text, recomputed from the JSON above
+python -m evalprotocol.examples.headline_numbers
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -127,8 +130,13 @@ data sets neither rule finds an effect that survives correction.
 Those 11 claims do not all die for the same reason, and two different defects are at
 work (`design_effect_study.py`). Counting the independent units behind each benchmark
 gives ICC(1) 0.015-1.000 (median 0.705) and Kish design effects of 6.5-607 (median 21.8):
-the 259-4,289 test rows carry the information of 7.1-86.3 independent units (median
-19.1), so a row-level standard error is 2.5-24.6 times too small (median 4.7). Bootstrapping
+the 259-4,289 test rows carry the information of 7.1-414.5 independent units (median
+19.1), so a row-level standard error is 2.5-24.6 times too small (median 4.7).  For 31 of
+the 32 cells the range is 7.1-86.3; the single exception is RANSAC on ACL BLE (ICC 0.015,
+DEFF 10.3, n_eff 414.5), where per-row inlier rejection strips out the spatial correlation
+that every other solver inherits.  The design effect is therefore a property of the
+processing chain, not only of the data set -- and even that chain leaves DEFF at 10, so
+4,289 rows are worth 415, not 4,289. Bootstrapping
 the same 32 cells on the real data reproduces the formula rather than merely
 illustrating it: a row-level (iid) bootstrap quotes an interval that covers only
 6.8-74.5% of the unit-resampling distribution (nominal 95%, median 35.3%), and its
@@ -216,12 +224,13 @@ of the individual sample.
 
 The granularity ladder makes the same point from the other side: the ICC belongs
 to the unit, not to the data.  UJIIndoorLoc errors give ICC 0.17 with building as
-the unit, 0.80 with space and 0.97 with position; UWB ranging residuals give 0.02
-with anchor as the unit, 0.07 with position, 0.20 with position x anchor; BLE
-gives 0.20 / 0.19 / 0.86.  Cluster-bootstrap 95% intervals (whole units resampled)
-show the ladder is separated by more than point estimates where it matters: on
-UJIIndoorLoc building 0.09 [0.00, 0.56] and floor 0.08 [0.06, 0.32] sit far below
-space 0.80 [0.69, 0.89] and position 0.97 [0.93, 0.99]; on UCI-402 zone 0.39
+the unit (3 buildings), 0.15 with floor (13), 0.80 with space (193) and 0.97 with
+position (679); UWB ranging residuals give 0.02 with anchor as the unit, 0.07 with
+position, 0.20 with position x anchor; BLE gives 0.20 / 0.19 / 0.86.  Cluster-bootstrap
+95% intervals (whole units resampled) show the ladder is separated by more than point
+estimates where it matters: on UJIIndoorLoc building 0.17 [0.00, 0.56] and floor 0.15
+[0.06, 0.32] sit far below space 0.80 [0.69, 0.89] and position 0.97 [0.93, 0.99] -- the
+building rung rests on three clusters, hence its interval reaches zero; on UCI-402 zone 0.39
 [0.24, 0.46] sits above position 0.03 [0.00, 0.28]; on ACL the position level is
 0.47 [0.25, 0.71] for UWB and 0.85 [0.76, 0.90] for BLE.  For the ranging
 residuals the intervals overlap (UWB anchor 0.02 [0.01, 0.04] versus position x

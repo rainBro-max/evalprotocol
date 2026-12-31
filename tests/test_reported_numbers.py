@@ -177,7 +177,7 @@ def test_packaging_points_at_the_new_paper_not_the_superseded_one():
     with open(cff_path, encoding="utf-8") as fh:
         raw = fh.read()
     cff = yaml.safe_load(raw)
-    assert cff["version"] == "0.3.0"
+    assert cff["version"] == "0.4.0"
     assert "design-effect" in cff["title"].lower()
     assert "measurement science and technology" not in raw.lower()
     assert "under review" not in raw.lower()
@@ -254,3 +254,46 @@ def test_design_equation_and_positive_control_match_json():
     assert "96-100% of `G / rho`" in README
     assert "illustrative sample" in README
     assert "every published ranking" not in README
+
+
+def test_leaderboard_resolution_matches_json():
+    rank_p = os.path.join(ROOT, "output", "evalprotocol_design", "ranking.json")
+    if not os.path.exists(rank_p):
+        pytest.skip("ranking output not generated in this checkout")
+    with open(rank_p, encoding="utf-8") as fh:
+        rank = json.load(fh)
+    ds = rank["datasets"]
+    assert set(ds) == {"acl_uwb", "acl_ble", "uji", "uci402"}
+    # the pairwise floor for eight algorithms is 11 units
+    for name, r in ds.items():
+        assert r["n_algorithms"] == 8 and r["m_pairs"] == 28
+        assert r["n_min_for_any_pair"] == 11
+        assert r["n_pairs_resolvable"] == 0
+        assert len(r["unit_scores"]) == 8
+    assert ds["uji"]["n_units"] == 65 and ds["uji"]["n_cliques"] == 1
+    assert ds["uji"]["critical_difference"] == pytest.approx(1.84, abs=0.01)
+    assert ds["uji"]["friedman"]["p"] == pytest.approx(0.0177, abs=5e-4)
+    assert ds["uji"]["rank1_confidence"] == pytest.approx(0.66, abs=0.02)
+    assert ds["acl_ble"]["friedman"]["p"] < 1e-5
+    # ACL BLE: a 40x error is still not resolvable at 7 units
+    ble = ds["acl_ble"]
+    ransac = ble["mean_error"]["RANSAC"] / ble["mean_error"]["LS"]
+    assert 35.0 < ransac < 45.0
+    assert ble["n_units"] < ble["n_min_for_any_pair"]
+
+    total_res = sum(r["n_pairs_resolvable"] for r in ds.values())
+    total_pairs = sum(r["n_pairs"] for r in ds.values())
+    assert (total_res, total_pairs) == (0, 112)
+
+    if README is None:
+        pytest.skip("no README in this checkout")
+    assert "0 of 112 pairwise differences resolvable" in README
+    assert "11 for `k = 8`" in README
+    assert "3,931%" in README
+    assert "0.0156" in README and "0.0018" in README
+    assert "1.84" in README and "0.018" in README
+    assert "66%" in README
+    assert "Eight vector figures" in README
+    assert "fig7_leaderboard" in README and "fig8_nomogram" in README
+    assert "0 of 64" not in README
+    assert "0 of 40 in the public track" in README

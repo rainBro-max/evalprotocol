@@ -22,6 +22,7 @@ DESIGN = os.path.join("output", "evalprotocol_design", "design_effect.json")
 PUBLIC = os.path.join("output", "evalprotocol_design_public", "design_effect.json")
 GRAN = os.path.join("output", "evalprotocol_design", "granularity_icc.json")
 DIAG = os.path.join("output", "evalprotocol_design", "claim_diagnosis.json")
+RANK = os.path.join("output", "evalprotocol_design", "ranking.json")
 
 
 def _load(path: str) -> Optional[Dict[str, Any]]:
@@ -119,6 +120,29 @@ def granularity_summary(gran: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def ranking_summary(rank: Dict[str, Any]) -> Dict[str, Any]:
+    """Leaderboard-resolution quantities quoted in the text."""
+    out: Dict[str, Any] = {}
+    for name, r in rank["datasets"].items():
+        out[name] = {
+            "units": r["n_units"],
+            "algos": r["n_algorithms"],
+            "m_pairs": r.get("m_pairs", len(r["pairwise"])),
+            "floor": r.get("n_min_for_any_pair"),
+            "resolvable": r["n_pairs_resolvable"],
+            "n_pairs": r["n_pairs"],
+            "cliques": r["n_cliques"],
+            "friedman_p": r["friedman"]["p"],
+            "rank1": r["rank1_confidence"],
+            "adjacent": r.get("n_adjacent_resolvable"),
+        }
+    out["_total"] = {
+        "resolvable": sum(v["resolvable"] for k, v in out.items() if k != "_total"),
+        "n_pairs": sum(v["n_pairs"] for k, v in out.items() if k != "_total"),
+    }
+    return out
+
+
 def _f(x: float, nd: int = 1) -> str:
     return f"{x:.{nd}f}"
 
@@ -169,6 +193,23 @@ def format_table() -> str:
         for ds, v in s["mde"].items():
             lines.append(f"| {ds} | {v['units']} | {_f(v['median_mde_pct'])}% | "
                          f"{_f(v['median_units_needed_20pct'])} |")
+        lines.append("")
+    rank = _load(RANK)
+    if rank:
+        rs = ranking_summary(rank)
+        lines.append("## Leaderboard resolution (pairwise exact Wilcoxon + Holm)")
+        lines.append("")
+        lines.append("| data set | G | k | m | floor n_min | resolvable | cliques | Friedman p | rank-1 conf |")
+        lines.append("|---|---|---|---|---|---|---|---|---|")
+        for name, v in rs.items():
+            if name == "_total":
+                continue
+            lines.append(
+                f"| {name} | {v['units']} | {v['algos']} | {v['m_pairs']} | "
+                f"{v['floor']} | {v['resolvable']}/{v['n_pairs']} | "
+                f"{v['cliques']} | {v['friedman_p']:.3g} | {v['rank1']:.2f} |")
+        lines.append(f"| **total** | | | | | **{rs['_total']['resolvable']}/"
+                     f"{rs['_total']['n_pairs']}** | | | |")
         lines.append("")
     gran = _load(GRAN)
     if gran:

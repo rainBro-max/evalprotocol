@@ -56,3 +56,25 @@ of independent units kept. Dotted and dashed lines are the Holm threshold alpha/
 alpha; the dash-dot line is the closed-form boundary k = 9. The verdict is
 unresolved at k = 5, resolution-limited at 6-8 and supported from 9 up, while the
 row-level test calls every rung significant.
+
+**Fig. 7.** (a) Nemenyi critical-difference diagram for the eight-algorithm
+UJIIndoorLoc leaderboard (G = 65 independent units). Dots are average ranks
+across units (1 = lowest error), the dark red bar is the critical difference
+CD = 1.84, and the thick black bar spans the single clique the test leaves: all
+eight algorithms are indistinguishable (0 of 28 pairwise differences survive
+exact Wilcoxon + Holm; Friedman p = 0.018 rejects equality of the eight while no
+pair is resolved). (b) Bootstrap rank stability on the same units: dot = observed
+average rank, horizontal bar = 95% interval of the rank over 2,000 unit
+resamples, number on the right = probability of being (tied for) first
+(RIDGE 0.66, COS 0.19, NN1 0.19). A stable-looking rank interval is not evidence
+that the gap is resolvable.
+
+**Fig. 8.** (a) Design nomogram: minimum detectable improvement (80% power,
+m = 7 comparisons, alpha = 0.05) against the number of independent units G, for
+three relative standard deviations of the paired difference; diamonds are the
+four benchmarks at their observed (G, median MDE). The shaded band is below the
+exact-test floor for m = 7 (n = 9), where no p-value can fall below the Holm
+threshold. (b) Independent units available (G) against the number required by
+the design equation for a 10% and a 20% improvement, per benchmark (22 and 9 on
+UJIIndoorLoc; 92 and 25 on ACL UWB; 148 and 39 on ACL BLE; 9 and 9 on UCI-402,
+where the floor binds).

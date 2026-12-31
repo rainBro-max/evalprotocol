@@ -9,6 +9,8 @@ result JSON written by the study scripts:
     fig4_resolvability   region where the exact paired test can reject at all
     fig5_mde             smallest detectable improvement against units
     fig6_design_equation rows frontier and the positive control across k units
+    fig7_leaderboard      critical-difference diagram and rank stability
+    fig8_nomogram         design nomogram: units vs detectable improvement
 
 Run:  python -m evalprotocol.examples.make_figures
 """
@@ -33,6 +35,7 @@ DESIGN_PUBLIC = os.path.join("output", "evalprotocol_design_public", "design_eff
 GRAN = os.path.join("output", "evalprotocol_design", "granularity_icc.json")
 DESIGN_EQ = os.path.join("output", "evalprotocol_design", "design_equation.json")
 POSITIVE = os.path.join("output", "evalprotocol_design", "positive_case.json")
+RANK = os.path.join("output", "evalprotocol_design", "ranking.json")
 
 DS_ORDER = ["acl_uwb", "acl_ble", "uji", "uci402"]
 DS_LABEL = {"acl_uwb": "ACL UWB", "acl_ble": "ACL BLE",
@@ -375,6 +378,124 @@ def fig_design(eq, pos, outdir):
     return _save(fig, "fig6_design_equation", outdir)
 
 
+# --------------------------------------------------------------------------
+# Figure 7: leaderboard resolution (CD diagram and rank stability)
+# --------------------------------------------------------------------------
+def fig_leaderboard(rank, outdir):
+    plt.rcParams.update(RC)
+    ds = rank["datasets"]
+    rep = max(ds.values(), key=lambda r: r["n_units"])
+    order = list(rep["order"])          # best first
+    n = len(order)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.1),
+                                   gridspec_kw={"width_ratios": [1.15, 1.0]})
+
+    ys = list(range(n))
+    ax1.plot([rep["mean_rank"][a] for a in order], ys, "o", color=SHADE[0],
+             ms=4.5, zorder=3)
+    for i, a in enumerate(order):
+        ax1.hlines(i, 1.0, rep["mean_rank"][a], color=GRID, lw=0.8, zorder=1)
+    ax1.set_yticks(ys)
+    ax1.set_yticklabels(order)
+    ax1.set_xlim(0.8, rep["n_algorithms"] + 0.2)
+    ax1.set_ylim(n + 1.7, -1.7)
+    ax1.set_xlabel("average rank (1 = lowest error)")
+    ax1.set_title(f"(a) {DS_LABEL.get(rep['dataset'], rep['dataset'])}, "
+                  f"G = {rep['n_units']} units, {rep['n_algorithms']} algorithms")
+    cd = rep["critical_difference"]
+    ax1.hlines(-0.95, 1.0, 1.0 + cd, color="#8a1f1f", lw=2.0)
+    ax1.text(1.0 + cd + 0.15, -0.95, f"CD = {cd:.2f}", va="center", fontsize=6.4,
+             color="#8a1f1f")
+    # non-significant cliques: a thick bar spanning the ranks it contains
+    for j, c in enumerate(rep["cliques"]):
+        lo = min(rep["mean_rank"][a] for a in c)
+        hi = max(rep["mean_rank"][a] for a in c)
+        ax1.hlines(n + 0.35 + 0.3 * j, lo, hi, color=INK, lw=2.2)
+    if rep["cliques"]:
+        ax1.text(0.85, n + 1.55,
+                 f"{rep['n_cliques']} clique(s): {rep['n_pairs_resolvable']} of "
+                 f"{rep['n_pairs']} pairs resolvable (Holm)",
+                 fontsize=6.3, color=INK, va="bottom", ha="left")
+    ax1.grid(axis="x", color=GRID, lw=0.4, alpha=0.5)
+
+    st = rep["stability"]
+    for i, a in enumerate(order):
+        lo, hi = st[a]["rank_lo"], st[a]["rank_hi"]
+        ax2.hlines(i, lo, hi, color=SHADE[0], lw=1.4, alpha=0.75)
+        ax2.plot(rep["mean_rank"][a], i, "o", color=SHADE[0], ms=3.5)
+        ax2.text(rep["n_algorithms"] + 0.75, i, f"{st[a]['win_prob']:.2f}",
+                 va="center", ha="right", fontsize=6.4, color=INK)
+    ax2.set_yticks(ys)
+    ax2.set_yticklabels(order)
+    ax2.set_xlim(0.8, rep["n_algorithms"] + 0.85)
+    ax2.set_ylim(n - 0.5, -0.7)
+    ax2.set_xlabel("bootstrap rank interval (95%)")
+    ax2.set_title("(b) rank stability (win probability, right)")
+    ax2.grid(axis="x", color=GRID, lw=0.4, alpha=0.5)
+    fig.tight_layout()
+    return _save(fig, "fig7_leaderboard", outdir)
+
+
+# --------------------------------------------------------------------------
+# Figure 8: design nomogram
+# --------------------------------------------------------------------------
+def fig_nomogram(eq, design, outdir):
+    plt.rcParams.update(RC)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9))
+    gs = [int(round(g)) for g in (5 * (40.0 ** (i / 59.0)) for i in range(60))]
+    for j, srel in enumerate((0.05, 0.2, 0.5)):
+        ys = []
+        for g in gs:
+            m = mde_paired(srel, g, alpha=0.05, power=0.8)
+            ys.append(100.0 * m if m else None)
+        ax1.plot(gs, ys, color=SHADE[j], lw=1.2,
+                 label=f"sd_diff / mean = {srel}")
+    ax1.axvspan(5, 9, color="#e6e6e6", zorder=0)
+    ax1.text(6.4, 1.15, "below floor\n(m = 7)", fontsize=5.8, color="#555555",
+             ha="center", va="bottom")
+    for c in design["cases"]:
+        g = c["n_units"]
+        y = c["power"]["median_mde_units_pct"]
+        ax1.plot([g], [y], "D", color=INK, ms=3.2, zorder=4)
+        off = (4, -9) if c["dataset"] == "acl_uwb" else (4, 3)
+        ax1.annotate(DS_LABEL.get(c["dataset"], c["dataset"]), (g, y),
+                     xytext=off, textcoords="offset points", fontsize=6.0)
+    ax1.set_xscale("log")
+    ax1.set_yscale("log")
+    ax1.set_xlim(5, 200)
+    ax1.set_ylim(1, 120)
+    ax1.set_xlabel("independent units G")
+    ax1.set_ylabel("minimum detectable improvement (%)")
+    ax1.set_title("(a) 80% power MDE, m = 7")
+    ax1.legend(frameon=False, loc="upper right", handlelength=1.2, fontsize=6.0)
+    ax1.grid(color=GRID, lw=0.4, alpha=0.5, which="both")
+
+    names = [c for c in DS_ORDER if c in eq["application"]["datasets"]]
+    x = list(range(len(names)))
+    w = 0.26
+    have = [eq["application"]["datasets"][c]["n_positions"] for c in names]
+    t10 = [eq["application"]["datasets"][c]["targets"]["10pct"]["units"] for c in names]
+    t20 = [eq["application"]["datasets"][c]["targets"]["20pct"]["units"] for c in names]
+    ax2.bar([i - w for i in x], have, w, color=SHADE[0], label="available G")
+    ax2.bar(x, t10, w, color=SHADE[1], label="needed for 10%")
+    ax2.bar([i + w for i in x], t20, w, color=SHADE[2], label="needed for 20%")
+    for i in x:
+        for k, vals in enumerate((have, t10, t20)):
+            v = vals[i]
+            ax2.text(i + (k - 1) * w, v * 1.06, str(v), ha="center", va="bottom",
+                     fontsize=5.8)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([DS_LABEL.get(c, c) for c in names], fontsize=6.4)
+    ax2.set_yscale("log")
+    ax2.set_ylim(3, 500)
+    ax2.set_ylabel("independent units")
+    ax2.set_title("(b) units available vs units required")
+    ax2.legend(frameon=False, loc="upper right", fontsize=6.0, handlelength=1.2)
+    ax2.grid(axis="y", color=GRID, lw=0.4, alpha=0.5, which="both")
+    fig.tight_layout()
+    return _save(fig, "fig8_nomogram", outdir)
+
+
 def main(outdir: str = OUTDIR) -> List[str]:
     os.makedirs(outdir, exist_ok=True)
     author = _load(DESIGN)
@@ -392,6 +513,11 @@ def main(outdir: str = OUTDIR) -> List[str]:
     pos = _load(POSITIVE)
     if eq is not None:
         paths += fig_design(eq, pos, outdir)
+        if author is not None:
+            paths += fig_nomogram(eq, author, outdir)
+    rank = _load(RANK)
+    if rank is not None:
+        paths += fig_leaderboard(rank, outdir)
     for p in paths:
         print("wrote", p)
     return paths

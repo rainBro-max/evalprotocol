@@ -100,6 +100,11 @@ python -m evalprotocol.examples.design_equation
 # unresolvable once the same data is truncated to 8 units (~5 min)
 python -m evalprotocol.examples.positive_case
 
+# Leaderboard resolution: average ranks, Nemenyi CD, pairwise exact Wilcoxon +
+# Holm, bootstrap rank stability and the pairwise floor (~11 min; --public ~11 min)
+python -m evalprotocol.examples.ranking_study
+python -m evalprotocol.examples.ranking_study --public
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -323,9 +328,53 @@ units -- exactly the closed-form boundary for m = 8 -- while the row-level test
 calls every rung significant, including the 5-unit design with 131 rows.
 Below the boundary a benchmark is not reporting a weak effect; it is blind.
 
+### Leaderboard resolution: a ranking needs 11 units before it can reject anything
+
+A leaderboard of `k` algorithms makes `m = k (k - 1) / 2` pairwise comparisons.
+With Holm's smallest threshold `alpha / m` and the exact test's floor
+`2^(1 - n)`, no pair can be rejected at all below
+
+    n >= ceil(1 + log2(m / alpha))        (pairwise_floor(k, alpha))
+
+units: 11 for `k = 8` (`m = 28`) at `alpha = 0.05`, 8 for `k = 4`, 7 for
+`k = 2`.  Three of the four benchmarks supply 7.  Running the protocol's
+paired exact Wilcoxon + Holm on every pair of the leaderboard (`ranking.py`,
+`ranking_study.py`) leaves **0 of 112 pairwise differences resolvable** in the
+author track, and 0 of 40 in the public track (k = 5, m = 10, floor 9):
+
+| data set | G | k | m | floor | resolvable | cliques | Friedman p | rank-1 conf. |
+|---|---|---|---|---|---|---|---|---|
+| ACL UWB | 7 | 8 | 28 | 11 | 0/28 | 1 | 0.202 | 0.60 |
+| ACL BLE | 7 | 8 | 28 | 11 | 0/28 | 2 | 1.4e-06 | 1.00 |
+| UJIIndoorLoc | 65 | 8 | 28 | 11 | 0/28 | 1 | 0.018 | 0.66 |
+| UCI-402 | 7 | 8 | 28 | 11 | 0/28 | 1 | 0.0024 | 0.42 |
+| **total** | | | | | **0/112** | | | |
+
+Three things make the table more than a null result:
+
+* **A 40-fold error is not resolvable at 7 units.**  On ACL BLE, RANSAC has a
+  mean unit error of 329 m against 8.17 m for least squares; the gap is 3,931%
+  and still cannot be called significant after Holm, because with 7 units the
+  exact test's smallest p-value (0.0156) is above the Holm threshold (0.0018).
+  The limit is the design, not the effect.
+* **Omnibus significant, pairwise blind.**  Friedman rejects "all equal" on
+  UJIIndoorLoc (p = 0.018) and ACL BLE (p = 1.4e-06), yet no pair survives;
+  the Nemenyi critical difference on UJIIndoorLoc is 1.84 ranks and puts all
+  eight algorithms in a single clique (Fig. 7a).  A significant Friedman test
+  is not evidence that the ranking is resolved.
+* **Rank stability is not resolvability.**  Resampling the 65 UJIIndoorLoc
+  units puts the leader (RIDGE) first in 66% of resamples, with COS and NN1 at
+  19% each (Fig. 7b); a bootstrap rank interval can look informative while the
+  pairwise test can reject nothing.
+
+The same statement can be read forwards as a design target: a benchmark that
+wants to resolve its own leaderboard needs at least 11 independent positions
+for eight entries, and the design equation above says what each further
+comparison costs.
+
 ## Figures
 
-Six vector figures (PDF + 300-dpi PNG) are produced by
+Eight vector figures (PDF + 300-dpi PNG) are produced by
 `python -m evalprotocol.examples.make_figures` into `output/figures`; a copy with
 full captions sits in `docs/figures/`.
 
@@ -337,10 +386,14 @@ full captions sits in `docs/figures/`.
 | `fig4_resolvability` | region of (n units, m baselines) where the exact paired test can reject at all |
 | `fig5_mde` | minimum detectable improvement against number of independent units |
 | `fig6_design_equation` | rows-versus-positions frontier; positive control across k units |
+| `fig7_leaderboard` | Nemenyi critical-difference diagram and bootstrap rank stability |
+| `fig8_nomogram` | design nomogram (MDE vs units) and units available vs required |
 
 ![Design effects](docs/figures/fig1_design_effect.png)
 ![Granularity ladder](docs/figures/fig2_granularity.png)
 ![Design equation and positive control](docs/figures/fig6_design_equation.png)
+![Leaderboard resolution](docs/figures/fig7_leaderboard.png)
+![Design nomogram](docs/figures/fig8_nomogram.png)
 
 ## Public data sets
 

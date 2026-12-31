@@ -31,6 +31,9 @@ DATA_FILES = {
     "uwb_train.csv": (728603, "15eb1bff8e101c8e"),
     "uwb_test.csv": (310565, "9a8852cbd3f15a53"),
 }
+BLE_FILES = {
+    "ble.csv": (4073403, "7debc88556e6f274"),
+}
 RAW_BASE = ("https://raw.githubusercontent.com/TUD-ITVS/ACL-dataset/"
             "main/data/csv/")
 CITATION = ("TUD-ITVS and P. Schwarzbach, Aircraft Cabin Localization (ACL) "
@@ -77,9 +80,10 @@ class ACLData:
         return sorted(self.trajectories)
 
 
-def _ensure_files(data_dir: Path, download: bool) -> None:
+def _ensure_files(data_dir: Path, download: bool,
+                  files: Mapping[str, Tuple[int, str]] = DATA_FILES) -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
-    for name, (size, prefix) in DATA_FILES.items():
+    for name, (size, prefix) in files.items():
         path = data_dir / name
         good = path.exists() and path.stat().st_size == size and \
             hashlib.sha256(path.read_bytes()).hexdigest().startswith(prefix)
@@ -104,35 +108,49 @@ def _ensure_files(data_dir: Path, download: bool) -> None:
         path.write_bytes(payload)
 
 
-def load_acl(data_dir: Optional[os.PathLike] = None,
-             download: bool = True) -> ACLData:
-    """Load and checksum-verify the ACL UWB measurements."""
-    root = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
-    _ensure_files(root, download)
+def _load_technology(root: Path, csv_name: str, technology: str,
+                     files: Mapping[str, Tuple[int, str]],
+                     download: bool) -> ACLData:
+    """Parse one ranging technology (uwb or ble) from the ACL release."""
+    _ensure_files(root, download, files)
     digests = {n: hashlib.sha256((root / n).read_bytes()).hexdigest()
-               for n in DATA_FILES}
+               for n in files}
 
     anchor_xy: Dict[str, Tuple[float, float]] = {}
     with open(root / "anchor_positions.csv", newline="", encoding="utf-8") as fh:
         for row in csv.reader(fh):
-            if len(row) < 4 or row[0].strip() != "uwb":
+            if len(row) < 4 or row[0].strip() != technology:
                 continue
             anchor_xy[row[1].strip()] = (float(row[2]), float(row[3]))
 
     by_traj: Dict[str, List[ACLMeasurement]] = {}
-    with open(root / "uwb.csv", newline="", encoding="utf-8") as fh:
+    with open(root / csv_name, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             ids = ast.literal_eval(row["anchors"])
             ranges = _float_list(row["measured_range"])
-            coords = [anchor_xy[i] for i in ids]
+            coords = [anchor_xy[str(i)] for i in ids]
             truth = (float(row["ref_x"]), float(row["ref_y"]))
             valid = len(ranges) >= 3 and all(math.isfinite(r) for r in ranges)
             meas = ACLMeasurement(tuple(coords), tuple(ranges), truth,
                                   valid, row["timestamp"])
             by_traj.setdefault(row["mess_id"], []).append(meas)
     if not by_traj:
-        raise ValueError("no ACL measurements parsed")
+        raise ValueError(f"no ACL {technology} measurements parsed")
     return ACLData(by_traj, anchor_xy, root, digests)
+
+
+def load_acl(data_dir: Optional[os.PathLike] = None,
+             download: bool = True) -> ACLData:
+    """Load and checksum-verify the ACL UWB measurements."""
+    root = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
+    return _load_technology(root, "uwb.csv", "uwb", DATA_FILES, download)
+
+
+def load_acl_ble(data_dir: Optional[os.PathLike] = None,
+                 download: bool = True) -> ACLData:
+    """Load and checksum-verify the ACL BLE ranging measurements."""
+    root = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
+    return _load_technology(root, "ble.csv", "ble", BLE_FILES, download)
 
 
 def audit_acl_split(data_dir: Optional[os.PathLike] = None) -> Dict[str, Any]:

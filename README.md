@@ -53,13 +53,29 @@ python -m evalprotocol.examples.synthetic
 # Public real-data case study (downloads ~2 MB on first run, SHA256-verified)
 python -m evalprotocol.examples.acl_real
 
+# Empirical validation of the protocol itself (6 scenarios x 100 replications)
+# plus exact power-boundary and split-sensitivity analyses on ACL
+python -m evalprotocol.examples.validation_study
+
+# Multi-dataset case study: 4 public data sets x 8 algorithms each
+# (downloads ~45 MB on first run for UJIIndoorLoc / UCI-402; ACL files are reused)
+python -m evalprotocol.examples.multi_dataset
+
+# Analytic guarantees P1-P5 verified numerically (~25 s)
+python -m evalprotocol.examples.theory_check
+
+# Audit of published comparisons on UJIIndoorLoc (~110 s, no download)
+python -m evalprotocol.examples.published_audit
+
 # Full test suite
 python -m pytest tests/ -q
 ```
 
-Outputs are written to `output/evalprotocol_demo/` and `output/evalprotocol_acl/`,
+Outputs are written to `output/evalprotocol_demo/`, `output/evalprotocol_acl/`,
+`output/evalprotocol_validation/`, `output/evalprotocol_multi/`,
+`output/evalprotocol_theory/` and `output/evalprotocol_audit/`,
 including the main and inference tables, the auto-generated methods paragraph, the
-claim audit, the manifest, per-instance raw results, and `case_study.json` — the
+claim audit, the manifest, per-instance raw results, and `case_study.json` / `summary.json` — the
 machine-readable source of every number quoted in the paper.
 
 ### Key results
@@ -75,15 +91,50 @@ Holm-adjusted p = 0.0625 at n = 7 keeps the significance claim inadmissible. A l
 row-level unpaired Welch test on the same predictions finds nothing (p = 0.32 / 0.16):
 the two analyses disagree in opposite directions.
 
-## Public data set
+In the controlled validation matrix (100 replications per scenario), a conventional
+workflow issued 126 false significance claims across 400 defect-injected comparisons,
+whereas the enforced protocol issued 6 (all consistent with the nominal 5% level),
+while preserving detection power for genuine improvements (58/100 versus 59/100).
+An exact Wilcoxon analysis shows that with n = 7 test trajectories and two baselines
+under Holm correction, significance is attainable only for fully concordant improvement
+(W- = 0, p_Holm = 0.03125); a single smallest-rank reversal raises p_Holm to 0.0625.
 
-The real-data case uses the Aircraft Cabin Localization (ACL) data set
-([doi:10.5281/zenodo.18373850](https://doi.org/10.5281/zenodo.18373850), CC BY 4.0),
-2,210 UWB measurements from eight anchors along 19 trajectories. The data are **not**
-redistributed here. `evalprotocol/datasets/acl.py` downloads four CSV files on first
-use and verifies their SHA256 checksums. The loader discards the four truth-bearing
-columns and audits the released split: all 660 rows of the released test file also
-appear in the training file, so the case study partitions by trajectory instead.
+Across four public data sets and eight algorithms per data set (28 winner-versus-baseline
+pairs), the loose row-level Welch analysis declares 11 pairs significant, whereas the
+paired Wilcoxon + Holm gate accepts none. The disagreement is concentrated in the two
+ranging data sets (4/7 and 7/7 loose claims, 0/7 protocol claims); on the fingerprint
+data sets neither rule finds an effect that survives correction.
+
+The analytic guarantees (`evalprotocol/theory.py`, verified by `theory_check`) pin the
+protocol's behaviour at the boundaries: with two baselines the exact paired design needs
+`n >= 7` pairs before any claim is possible at all, and at `n = 7` only fully concordant
+differences admit a claim; pseudo-replication inflates the variance by
+`1 + (R-1) rho` (measured 1.55 against 1.50 at `rho = 0.5`); a 4x budget buys a 0.4%
+apparent gain for a converged grid search but 34.1% for a random search.
+
+The audit of eight open-access UJIIndoorLoc papers (`audit_corpus.py`,
+`published_audit.py`) finds no statistical test and no dispersion measure in any of them,
+six different partitions of the same benchmark, the same-named baselines differing by
+43.5-196.8% across papers, and eight reversed method rankings. Under the protocol the
+paired-difference dispersion on the same benchmark is 1.21 m (18.6% of the mean), so a
+20% improvement would be detectable with about ten paired units: the evidence gap is
+comparability, not sample size.
+
+## Public data sets
+
+The multi-dataset study uses four public data sets. None is redistributed here; each
+loader downloads the files on first use and verifies SHA256 checksums.
+
+| Data set | Modality | Rows | Instances | Source |
+|---|---|---|---|---|
+| ACL UWB | range-based, 8 anchors | 2,210 | 19 trajectories | [doi:10.5281/zenodo.18373850](https://doi.org/10.5281/zenodo.18373850), CC BY 4.0 |
+| ACL BLE | range-based, 5 anchors | 11,166 | 19 trajectories | same release |
+| UJIIndoorLoc | WiFi fingerprint, 520 WAPs | 21,048 | 195 spatial units | [UCI 310](https://archive.ics.uci.edu/dataset/310/ujiindoorloc), doi:10.24432/C5MS59 |
+| UCI-402 | WiFi fingerprint, 31 APs | 1,539 | 21 zones | [UCI 402](https://archive.ics.uci.edu/dataset/402/), doi:10.24432/C55K6K |
+
+The ACL loader discards the four truth-bearing columns and audits the released split:
+all 660 rows of the released test file also appear in the training file, so the case
+study partitions by trajectory instead.
 
 ## Using the protocol with your own algorithms
 

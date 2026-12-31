@@ -68,7 +68,7 @@ python -m evalprotocol.examples.theory_check
 python -m evalprotocol.examples.published_audit
 
 # Design effects and effective sample sizes of the four data sets
-# (ICC, Kish DEFF, n_eff per data set x algorithm, ~3.5 min)
+# (ICC, Kish DEFF, n_eff, MDE and bootstrap check per cell, ~4 min)
 python -m evalprotocol.examples.design_effect_study
 
 # Full test suite
@@ -110,17 +110,38 @@ paired Wilcoxon + Holm gate accepts none. The disagreement is concentrated in th
 ranging data sets (4/7 and 7/7 loose claims, 0/7 protocol claims); on the fingerprint
 data sets neither rule finds an effect that survives correction.
 
-Those 11 claims do not all die for the same reason (design_effect_study.py). Counting
-the independent units behind each benchmark gives ICC 0.015-1.000 (median 0.705) and
-Kish design effects of 6.5-607 (median 21.8): the 259-4,336 test rows carry the
-information of 7-86 independent units, so a naive row-level standard error is 2.5-24.6
-times too small. Paying the design effect removes 4 of the 11 claims (all four on ACL
-UWB, where the differences are 6.5-28%): p moves from 0.000-0.038 to 0.27-0.76. The
-remaining 7 (all on ACL BLE, where the centroid baseline is 65-98% better) survive the
-design-effect correction and are removed only by pairing plus multiplicity: with 7 units
-and 7 comparisons the exact Wilcoxon test cannot go below p = 0.0156 while Holm needs
-0.0073. They are not wrong, they are uncertifiable -- and no better test can rescue
-them, because the benchmark supplies too few independent units.
+Those 11 claims do not all die for the same reason, and two different defects are at
+work (`design_effect_study.py`). Counting the independent units behind each benchmark
+gives ICC(1) 0.015-1.000 (median 0.705) and Kish design effects of 6.5-607 (median 21.8):
+the 259-4,289 test rows carry the information of 7.1-86.3 independent units (median
+19.1), so a row-level standard error is 2.5-24.6 times too small (median 4.7). Bootstrapping
+the same 32 cells on the real data reproduces the formula rather than merely
+illustrating it: a row-level (iid) bootstrap quotes an interval that covers only
+6.8-74.5% of the unit-resampling distribution (nominal 95%, median 35.3%), and its
+standard deviation is 0.04-0.56 of the unit-level one, i.e. 0.92-1.58 times the predicted
+1/sqrt(DEFF). The paired-row standard error -- the most generous naive analysis, same
+pairing but the row as the unit -- is still 1.3-27 times too small.
+
+Paying the design effect removes 4 of the 11 claims, all on ACL UWB where the improvements
+are 6.5-28%: p moves from 0.000-0.038 to 0.27-0.76. The remaining 7 (all ACL BLE, centroid
+baseline 65-98% better) are large enough that a paired t-test on the 7 unit means certifies
+them after Holm (p = 0.0027-0.029; one UCI-402 pair, 9.2%, also passes, p = 0.041). They
+fail only because the pre-specified distribution-free exact Wilcoxon test cannot go below
+p = 0.0156 with 7 units while Holm's threshold is 0.0073. The two defects are therefore
+distinct: pseudo-replication kills 4 claims, the resolution of a rank test at n = 7 kills 7.
+A protocol has to fix both; when an exact rank test is pre-specified, the only remedy is
+more independent units.
+
+How many more is a planning question, and the design effect answers it (`power.py`). With
+the observed between-unit dispersion of the paired difference, the smallest improvement
+detectable at 80% power is 45.8% (median, ACL UWB), 59.8% (ACL BLE), 6.0% (UJIIndoorLoc,
+65 spatial units) and 9.5% (UCI-402, 7 zones); the same rows read as independent advertise
+0.6-7.5%. Reaching a 20% improvement needs a median of 18 independent units across the 28
+pairs (medians 28, 46, 8.5 and 4 per data set) where the two ranging benchmarks supply 7.
+The interval on ICC itself is wide when there are 7 trajectories -- cluster-bootstrap 95%
+CI 0.02-0.79 against point estimates 0.47-0.66 on ACL UWB -- and tight with 65 spatial
+units (0.69-1.00 on UJIIndoorLoc): the design effect is an order-of-magnitude statement,
+and even its lower bound is far above one.
 
 The analytic guarantees (`evalprotocol/theory.py`, verified by `theory_check`) pin the
 protocol's behaviour at the boundaries: with two baselines the exact paired design needs

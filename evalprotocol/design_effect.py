@@ -37,6 +37,8 @@ __all__ = [
     "cluster_stats",
     "welch_row_test",
     "welch_deff_corrected",
+    "bootstrap_check",
+    "bootstrap_cluster_ci",
 ]
 
 
@@ -122,3 +124,103 @@ def welch_deff_corrected(a: Sequence[float], b: Sequence[float],
                 "df_corrected": df, "p_corrected": p_corr,
                 "significant_corrected": bool(p_corr < 0.05)})
     return out
+
+
+def bootstrap_check(units: Sequence[Sequence[float]], n_boot: int = 1000,
+                    seed: int = 0, alpha: float = 0.05) -> Dict[str, float]:
+    """Empirical check: row-level bootstrap vs unit-level (cluster) bootstrap.
+
+    The estimand is the pooled RMSE over all rows.  Two bootstrap schemes
+    resample the same data:
+
+    * ``iid``     -- resample *rows* with replacement (what a row-level
+                     analysis does implicitly when it reports a CI);
+    * ``cluster`` -- resample *units* (trajectories / spatial groups) with
+                     replacement, keeping every row of a sampled unit.
+
+    If rows inside a unit are correlated the iid bootstrap cannot see the
+    between-unit component and returns too small a standard deviation.  The
+    theory says the ratio should be about ``1 / sqrt(DEFF)``; the returned
+    ``coverage_iid`` is the share of cluster-bootstrap RMSE draws that fall
+    inside the row-level 95% percentile interval (nominally 95%).
+    """
+    import numpy as np
+
+    us = [np.asarray([e for e in u], dtype=float) for u in units if len(u) > 0]
+    k = len(us)
+    if k < 2:
+        return {}
+    rng = np.random.default_rng(seed)
+    sq_unit = np.array([float(np.sum(u * u)) for u in us])
+    n_unit = np.array([float(len(u)) for u in us])
+    pooled = np.concatenate(us)
+    n = len(pooled)
+
+    idx = rng.integers(0, k, size=(n_boot, k))
+    rep_sq = sq_unit[idx].sum(axis=1)
+    rep_n = n_unit[idx].sum(axis=1)
+    rmse_c = np.sqrt(rep_sq / rep_n)
+
+    row_sq = pooled * pooled
+    ii = rng.integers(0, n, size=(n_boot, n))
+    rmse_i = np.sqrt(row_sq[ii].mean(axis=1))
+
+    rmse0 = math.sqrt(float(row_sq.mean()))
+    sd_i = float(rmse_i.std(ddof=1))
+    sd_c = float(rmse_c.std(ddof=1))
+    lo_i, hi_i = np.percentile(rmse_i, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    lo_c, hi_c = np.percentile(rmse_c, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    st = cluster_stats([[abs(float(x)) for x in u] for u in us]) or {}
+    deff = st.get("deff", float("nan"))
+    return {
+        "rmse": rmse0,
+        "sd_iid": sd_i,
+        "sd_cluster": sd_c,
+        "sd_ratio_iid_over_cluster": sd_i / sd_c if sd_c > 0 else float("nan"),
+        "theory_ratio": 1.0 / math.sqrt(deff) if deff and deff > 0 else float("nan"),
+        "deff": deff,
+        "coverage_iid": float(np.mean((rmse_c >= lo_i) & (rmse_c <= hi_i))),
+        "coverage_cluster": float(np.mean((rmse_c >= lo_c) & (rmse_c <= hi_c))),
+        "ci_width_iid": float(hi_i - lo_i),
+        "ci_width_cluster": float(hi_c - lo_c),
+        "n_clusters": k,
+        "n_rows": n,
+    }
+
+
+def bootstrap_cluster_ci(groups: Sequence[Sequence[float]], n_boot: int = 300,
+                         seed: int = 0, alpha: float = 0.05
+                         ) -> Optional[Dict[str, float]]:
+    """Percentile bootstrap CI for ICC and DEFF by resampling whole clusters.
+
+    With seven trajectories the point estimate of ICC is itself uncertain;
+    reporting the interval keeps the design-effect claim honest.  Duplicate
+    clusters in a resample are kept (they are distinct draws from the
+    empirical cluster distribution), so the interval reflects how much the
+    estimate would move had a different set of trajectories been recorded.
+    """
+    import numpy as np
+
+    gs = [list(g) for g in groups if len(g) > 0]
+    k = len(gs)
+    if k < 2:
+        return None
+    n0_full = icc_oneway(gs)
+    rng = np.random.default_rng(seed)
+    iccs: List[float] = []
+    deffs: List[float] = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, k, size=k)
+        st = cluster_stats([gs[i] for i in idx])
+        if st is not None:
+            iccs.append(st["icc"])
+            deffs.append(st["deff"])
+    if len(iccs) < 10:
+        return None
+    lo, hi = 100 * alpha / 2, 100 * (1 - alpha / 2)
+    icc_lo, icc_hi = np.percentile(iccs, [lo, hi])
+    deff_lo, deff_hi = np.percentile(deffs, [lo, hi])
+    return {"icc_lo": float(icc_lo), "icc_hi": float(icc_hi),
+            "deff_lo": float(deff_lo), "deff_hi": float(deff_hi),
+            "n_boot": len(iccs),
+            "n_clusters": k, "icc_point": n0_full["icc"] if n0_full else None}

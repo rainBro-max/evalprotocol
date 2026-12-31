@@ -72,3 +72,15 @@ def test_public_baselines_declare_provenance():
     # every baseline must be importable by name (spawned worker processes)
     for fn in list(PUBLIC_RANGE_ALGOS.values()) + list(PUBLIC_FP_ALGOS.values()):
         assert callable(fn) and fn.__module__ == "evalprotocol.public_baselines"
+
+
+def test_granularity_ladder_ci_brackets_point_estimate():
+    values = [1.0, 1.1, 0.9, 1.05, 5.0, 5.1, 4.9, 5.05,
+              9.0, 9.1, 8.95, 9.05, 13.0, 13.1, 12.95]
+    ids = ["a"] * 4 + ["b"] * 4 + ["c"] * 4 + ["d"] * 3
+    ladder = vc.granularity_ladder(values, [("group", ids)],
+                                   n_boot=150, seed=11)
+    row = ladder[0]
+    assert {"icc_lo", "icc_hi", "deff_lo", "deff_hi"} <= set(row)
+    assert row["icc_lo"] <= row["icc"] <= row["icc_hi"]
+    assert 1.0 <= row["deff_lo"] <= row["deff"] <= row["deff_hi"]

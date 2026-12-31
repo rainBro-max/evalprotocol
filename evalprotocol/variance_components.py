@@ -125,21 +125,34 @@ def two_way_variance_components(matrix: Sequence[Sequence[float]]
 
 
 def granularity_ladder(values: Sequence[float],
-                       definitions: Sequence[Tuple[str, Sequence[Any]]]
+                       definitions: Sequence[Tuple[str, Sequence[Any]]],
+                       n_boot: int = 0, seed: int = 0
                        ) -> List[Dict[str, Any]]:
-    """ICC / DEFF / n_eff for the same outcome under several unit choices."""
-    from .design_effect import cluster_stats
+    """ICC / DEFF / n_eff for the same outcome under several unit choices.
+
+    With ``n_boot > 0`` each rung also carries a cluster-bootstrap 95% interval
+    for ICC and DEFF (whole clusters resampled, :func:`bootstrap_cluster_ci`).
+    The interval is as informative as the estimate: a rung backed by three
+    clusters has a huge interval, one backed by hundreds a tight one.
+    """
+    from .design_effect import bootstrap_cluster_ci, cluster_stats
 
     out: List[Dict[str, Any]] = []
-    for name, ids in definitions:
+    for j, (name, ids) in enumerate(definitions):
         groups: Dict[Any, List[float]] = {}
         for v, k in zip(values, ids):
             groups.setdefault(k, []).append(float(v))
-        st = cluster_stats(list(groups.values()))
+        gl = list(groups.values())
+        st = cluster_stats(gl)
         if st is None:
             continue
         row = {"unit": name, "n_clusters": st["n_clusters"],
                "n_rows": st["n_rows"], "icc": st["icc"], "deff": st["deff"],
                "n_eff": st["n_eff"], "se_inflation": st["se_inflation"]}
+        if n_boot and st["n_clusters"] >= 3:
+            ci = bootstrap_cluster_ci(gl, n_boot=n_boot, seed=seed + 17 * j)
+            if ci:
+                row.update({"icc_lo": ci["icc_lo"], "icc_hi": ci["icc_hi"],
+                            "deff_lo": ci["deff_lo"], "deff_hi": ci["deff_hi"]})
         out.append(row)
     return out

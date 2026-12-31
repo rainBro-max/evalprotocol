@@ -79,3 +79,26 @@ def test_icc_interval_widens_when_clusters_are_few():
     assert ci["icc_lo"] <= ci["icc_point"] <= ci["icc_hi"]
     assert ci["deff_hi"] >= ci["deff_lo"] >= 1.0
     assert ci["n_clusters"] == 4
+
+
+def test_vectorised_cluster_bootstrap_matches_the_naive_loop():
+    import numpy as np
+
+    rng = np.random.default_rng(12)
+    groups = [list(rng.normal(m, 0.5, 6 + i % 5)) for i, m in enumerate(
+        [0.0, 1.0, 2.0, 4.0, 7.0, 7.2, 8.0, 8.1])]
+    fast = bootstrap_cluster_ci(groups, n_boot=80, seed=4)
+    # same draws, evaluated by calling icc_oneway on every resample
+    r2 = np.random.default_rng(4)
+    k = len(groups)
+    iccs = []
+    for _ in range(80):
+        idx = r2.integers(0, k, size=k)
+        st = cluster_stats([groups[i] for i in idx])
+        if st:
+            iccs.append(st["icc"])
+    assert fast["n_boot"] == len(iccs)
+    assert fast["icc_lo"] == pytest.approx(
+        float(np.percentile(iccs, 2.5)), abs=1e-9)
+    assert fast["icc_hi"] == pytest.approx(
+        float(np.percentile(iccs, 97.5)), abs=1e-9)

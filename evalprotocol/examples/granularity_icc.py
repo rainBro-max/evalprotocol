@@ -36,6 +36,7 @@ from evalprotocol.variance_components import (granularity_ladder,
                                               two_way_variance_components)
 
 OUTDIR = os.path.join("output", "evalprotocol_design")
+N_BOOT = 200
 
 
 def _parse_list(raw: str) -> List[float]:
@@ -131,7 +132,7 @@ def ranging_residual(tech: str, csv_name: str) -> Dict[str, Any]:
             defs["spatial_cell_0.5m"].append(
                 (round(r["x"] * 2) / 2, round(r["y"] * 2) / 2))
             defs["position_0.1m"].append((round(r["x"], 1), round(r["y"], 1)))
-    ladder = granularity_ladder(vals, list(defs.items()))
+    ladder = granularity_ladder(vals, list(defs.items()), n_boot=N_BOOT)
 
     return {
         "technology": tech,
@@ -245,7 +246,8 @@ def position_error_block(name: str, cfg, factory) -> Dict[str, Any]:
     return {
         "dataset": name, "solver": data["solver"], "n_rows": data["n_rows"],
         "mean_abs_error_m": float(np.mean(errs)) if errs else None,
-        "granularity": granularity_ladder(errs, ladder_defs),
+        "granularity": granularity_ladder(errs, ladder_defs, n_boot=N_BOOT,
+                                          seed=1000 + len(errs)),
         "nested": nested_variance_shares(errs, nested),
     }
 
@@ -264,16 +266,22 @@ def main() -> None:
               f"anchor={tw.get('share_anchor', 0):.2f} "
               f"resid={tw.get('share_resid', 0):.2f}")
         for g in blk["granularity"]:
+            ci = (f" [{g['icc_lo']:.2f},{g['icc_hi']:.2f}]"
+                  if "icc_lo" in g else "")
             print(f"    unit={g['unit']:20s} k={g['n_clusters']:5d} "
-                  f"icc={g['icc']:.3f} deff={g['deff']:6.1f} neff={g['n_eff']:7.1f}")
+                  f"icc={g['icc']:.3f}{ci} deff={g['deff']:6.1f} "
+                  f"neff={g['n_eff']:7.1f}")
 
     for name, cfg, factory, _algos, _extra in case_specs():
         blk = position_error_block(name, cfg, factory)
         out["position_error"][name] = blk
         print(f"[position {name}] n={blk['n_rows']} mean_err={blk['mean_abs_error_m']:.3f} m")
         for g in blk["granularity"]:
+            ci = (f" [{g['icc_lo']:.2f},{g['icc_hi']:.2f}]"
+                  if "icc_lo" in g else "")
             print(f"    unit={g['unit']:24s} k={g['n_clusters']:5d} "
-                  f"icc={g['icc']:.3f} deff={g['deff']:6.1f} neff={g['n_eff']:7.1f}")
+                  f"icc={g['icc']:.3f}{ci} deff={g['deff']:6.1f} "
+                  f"neff={g['n_eff']:7.1f}")
         for lv in blk["nested"]["levels"]:
             print(f"    nested {lv['level']:32s} share={lv['share']:.3f}")
         print(f"    nested within-unit residual share={blk['nested']['residual_share']:.3f}")

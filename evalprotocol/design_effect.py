@@ -198,29 +198,51 @@ def bootstrap_cluster_ci(groups: Sequence[Sequence[float]], n_boot: int = 300,
     clusters in a resample are kept (they are distinct draws from the
     empirical cluster distribution), so the interval reflects how much the
     estimate would move had a different set of trajectories been recorded.
+
+    The resampling loop is evaluated from per-cluster sufficient statistics
+    (``n_i``, ``sum_i``, ``sum_sq_i``), which is algebraically identical to
+    calling :func:`icc_oneway` on each resample but runs vectorised -- the
+    granularity ladder calls this for every candidate unit, some of which
+    have tens of thousands of rows.
     """
     import numpy as np
 
-    gs = [list(g) for g in groups if len(g) > 0]
+    gs = [np.asarray(g, dtype=float) for g in groups if len(g) > 0]
     k = len(gs)
     if k < 2:
         return None
-    n0_full = icc_oneway(gs)
+    n_i = np.array([len(g) for g in gs], dtype=float)
+    s_i = np.array([float(g.sum()) for g in gs], dtype=float)
+    ss_i = np.array([float((g * g).sum()) for g in gs], dtype=float)
+    if float(ss_i.sum()) <= 0.0:
+        return None
+
     rng = np.random.default_rng(seed)
-    iccs: List[float] = []
-    deffs: List[float] = []
-    for _ in range(n_boot):
-        idx = rng.integers(0, k, size=k)
-        st = cluster_stats([gs[i] for i in idx])
-        if st is not None:
-            iccs.append(st["icc"])
-            deffs.append(st["deff"])
-    if len(iccs) < 10:
+    idx = rng.integers(0, k, size=(n_boot, k))
+    n_rep = n_i[idx]
+    N = n_rep.sum(axis=1)
+    S = s_i[idx].sum(axis=1)
+    SS = ss_i[idx].sum(axis=1)
+    sum_n2 = (n_i ** 2)[idx].sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        within_term = (s_i ** 2 / n_i)[idx].sum(axis=1)
+        msb = (within_term - S * S / N) / (k - 1)
+        msw = (SS - within_term) / (N - k)
+        n0 = (N - sum_n2 / N) / (k - 1)
+        denom = msb + (n0 - 1.0) * msw
+        icc = np.where(denom > 0.0, (msb - msw) / denom, 0.0)
+        deff = np.maximum(1.0, 1.0 + (n0 - 1.0) * icc)
+    ok = np.isfinite(icc) & np.isfinite(deff) & (N > k)
+    icc = np.clip(icc[ok], 0.0, 1.0)
+    deff = deff[ok]
+    if icc.size < 10:
         return None
     lo, hi = 100 * alpha / 2, 100 * (1 - alpha / 2)
-    icc_lo, icc_hi = np.percentile(iccs, [lo, hi])
-    deff_lo, deff_hi = np.percentile(deffs, [lo, hi])
+    icc_lo, icc_hi = np.percentile(icc, [lo, hi])
+    deff_lo, deff_hi = np.percentile(deff, [lo, hi])
+    point = icc_oneway([list(g) for g in gs])
     return {"icc_lo": float(icc_lo), "icc_hi": float(icc_hi),
             "deff_lo": float(deff_lo), "deff_hi": float(deff_hi),
-            "n_boot": len(iccs),
-            "n_clusters": k, "icc_point": n0_full["icc"] if n0_full else None}
+            "n_boot": int(icc.size),
+            "n_clusters": k,
+            "icc_point": float(point["icc"]) if point else None}

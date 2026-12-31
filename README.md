@@ -75,8 +75,8 @@ python -m evalprotocol.examples.design_effect_study
 # (provenance pinned in the output JSON, ~7 min)
 python -m evalprotocol.examples.design_effect_study --public
 
-# Where the design effect comes from: granularity ladder and variance
-# decomposition of ranging residuals and position errors (~50 s)
+# Where the design effect comes from: granularity ladder (with cluster-bootstrap
+# 95% intervals) and variance decomposition of ranging residuals and position errors (~70 s)
 python -m evalprotocol.examples.granularity_icc
 
 # Full test suite
@@ -194,7 +194,16 @@ The granularity ladder makes the same point from the other side: the ICC belongs
 to the unit, not to the data.  UJIIndoorLoc errors give ICC 0.17 with building as
 the unit, 0.80 with space and 0.97 with position; UWB ranging residuals give 0.02
 with anchor as the unit, 0.07 with position, 0.20 with position x anchor; BLE
-gives 0.20 / 0.19 / 0.86.  A design effect quoted without its unit is therefore
+gives 0.20 / 0.19 / 0.86.  Cluster-bootstrap 95% intervals (whole units resampled)
+show the ladder is separated by more than point estimates where it matters: on
+UJIIndoorLoc building 0.09 [0.00, 0.56] and floor 0.08 [0.06, 0.32] sit far below
+space 0.80 [0.69, 0.89] and position 0.97 [0.93, 0.99]; on UCI-402 zone 0.39
+[0.24, 0.46] sits above position 0.03 [0.00, 0.28]; on ACL the position level is
+0.47 [0.25, 0.71] for UWB and 0.85 [0.76, 0.90] for BLE.  For the ranging
+residuals the intervals overlap (UWB anchor 0.02 [0.01, 0.04] versus position x
+anchor 0.20 [0.14, 0.48]; BLE 0.20 [0.01, 0.26] versus 0.86 [0.80, 0.90]), so
+there the ladder is a point-ordering of fine interaction structure, not a
+separation of levels.  A design effect quoted without its unit is therefore
 meaningless: what makes a benchmark's row count an illusion is that the meaningful
 unit -- the measurement position (19 on ACL), the space (193 on UJIIndoorLoc), the
 zone (21 on UCI-402) -- supplies tens or hundreds of independent observations, not

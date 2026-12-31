@@ -358,12 +358,23 @@ def run_case(name: str, config: ProtocolConfig, factory, algorithms,
 
 
 
-def case_specs() -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[str, Any]]]:
+def case_specs(public: bool = False
+               ) -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[str, Any]]]:
     """Return ``(name, config, factory, algorithms, extra)`` for every data set.
 
     Shared by :func:`main` and by ``design_effect_study`` so that both scripts
-    always evaluate exactly the same instances with the same protocol.
+    always evaluate exactly the same instances with the same protocol.  With
+    ``public=True`` the algorithm dictionaries are replaced by the reference
+    implementations in :mod:`evalprotocol.public_baselines` (scipy /
+    scikit-learn), same protocol and same instances.
     """
+    if public:
+        from evalprotocol.public_baselines import (PUBLIC_FP_ALGOS,
+                                                   PUBLIC_RANGE_ALGOS)
+        range_algos, fp_algos = PUBLIC_RANGE_ALGOS, PUBLIC_FP_ALGOS
+    else:
+        range_algos, fp_algos = RANGE_ALGOS, FP_ALGOS
+
     specs: List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[str, Any]]] = []
 
     data = load_acl()
@@ -374,7 +385,7 @@ def case_specs() -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[st
                        restarts=2, budget=8000, budget_tolerance=1.05,
                        alpha=0.05, metric="rmse", isolate=True,
                        description="ACL UWB multi-dataset case"),
-        acl_instance_factory(data, SPLIT_OF), RANGE_ALGOS,
+        acl_instance_factory(data, SPLIT_OF), range_algos,
         {"n_rows": data.n_rows, "n_trajectories": len(data.trajectory_ids())}))
 
     data = load_acl_ble()
@@ -385,7 +396,7 @@ def case_specs() -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[st
                        restarts=2, budget=40000, budget_tolerance=1.05,
                        alpha=0.05, metric="rmse", isolate=True,
                        description="ACL BLE multi-dataset case"),
-        acl_instance_factory(data, SPLIT_OF), RANGE_ALGOS,
+        acl_instance_factory(data, SPLIT_OF), range_algos,
         {"n_rows": data.n_rows, "n_trajectories": len(data.trajectory_ids())}))
 
     data = load_uji()
@@ -399,7 +410,7 @@ def case_specs() -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[st
                        restarts=1, budget=10000, budget_tolerance=1.05,
                        alpha=0.05, metric="rmse", isolate=True,
                        description="UJIIndoorLoc fingerprint case"),
-        uji_instance_factory(data, keys, split_of), FP_ALGOS,
+        uji_instance_factory(data, keys, split_of), fp_algos,
         {"n_rows": data.n_rows, "n_groups_used": n}))
 
     data = load_uci402()
@@ -413,7 +424,7 @@ def case_specs() -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[st
                        restarts=1, budget=5000, budget_tolerance=1.05,
                        alpha=0.05, metric="rmse", isolate=True,
                        description="UCI-402 fingerprint case"),
-        uci402_instance_factory(data, keys, split_of), FP_ALGOS,
+        uci402_instance_factory(data, keys, split_of), fp_algos,
         {"n_rows": data.n_rows, "n_groups_used": n}))
     return specs
 

@@ -71,6 +71,14 @@ python -m evalprotocol.examples.published_audit
 # (ICC, Kish DEFF, n_eff, MDE and bootstrap check per cell, ~4 min)
 python -m evalprotocol.examples.design_effect_study
 
+# Same analysis with reference implementations from scipy / scikit-learn
+# (provenance pinned in the output JSON, ~7 min)
+python -m evalprotocol.examples.design_effect_study --public
+
+# Where the design effect comes from: granularity ladder and variance
+# decomposition of ranging residuals and position errors (~50 s)
+python -m evalprotocol.examples.granularity_icc
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -100,7 +108,7 @@ In the controlled validation matrix (100 replications per scenario), a conventio
 workflow issued 126 false significance claims across 400 defect-injected comparisons,
 whereas the enforced protocol issued 6 (all consistent with the nominal 5% level),
 while preserving detection power for genuine improvements (58/100 versus 59/100).
-An exact Wilcoxon analysis shows that with n = 7 test trajectories and two baselines
+An exact Wilcoxon analysis shows that with n = 7 test positions and two baselines
 under Holm correction, significance is attainable only for fully concordant improvement
 (W- = 0, p_Holm = 0.03125); a single smallest-rank reversal raises p_Holm to 0.0625.
 
@@ -138,10 +146,60 @@ detectable at 80% power is 45.8% (median, ACL UWB), 59.8% (ACL BLE), 6.0% (UJIIn
 65 spatial units) and 9.5% (UCI-402, 7 zones); the same rows read as independent advertise
 0.6-7.5%. Reaching a 20% improvement needs a median of 18 independent units across the 28
 pairs (medians 28, 46, 8.5 and 4 per data set) where the two ranging benchmarks supply 7.
-The interval on ICC itself is wide when there are 7 trajectories -- cluster-bootstrap 95%
+The interval on ICC itself is wide when there are 7 measurement positions -- cluster-bootstrap 95%
 CI 0.02-0.79 against point estimates 0.47-0.66 on ACL UWB -- and tight with 65 spatial
 units (0.69-1.00 on UJIIndoorLoc): the design effect is an order-of-magnitude statement,
 and even its lower bound is far above one.
+
+### The conclusion does not depend on our implementations
+
+The multi-dataset study uses solvers written for this project, which invites the
+objection that the design effect is an artefact of those solvers.  The same
+protocol, instances and analysis were therefore re-run with five reference
+implementations per data set: `scipy.optimize.least_squares` with linear, weighted,
+Huber, soft-L1 and Cauchy losses for ranging, and scikit-learn
+`KNeighborsRegressor` / `NearestNeighbors` / `Ridge` for fingerprinting
+(`public_baselines.py`; library versions and exact calls are written to
+`output/evalprotocol_design_public/design_effect.json`; run with
+`python -m evalprotocol.examples.design_effect_study --public`).  The 16 pairs
+reproduce every feature of the 28-pair author track: ICC 0.16-0.87, DEFF 6.5-480,
+SE inflation 2.5-21.9x, n_eff 8.9-86.3, paired-row SE 1.5-22.7x too small, and an
+iid-bootstrap 95% interval covering 4.3-76.9% of the unit-level distribution.  Of
+the 16 pairs, 8 are row-level significant, 1 survives the design-effect correction,
+5 a paired t-test, and none the exact Wilcoxon + Holm gate.  The minimum
+detectable improvement is 34.2% (ACL UWB), 28.7% (ACL BLE), 6.5% (UJIIndoorLoc) and
+14.1% (UCI-402), and 20% needs a median of 11 independent units -- 7 on the two
+ranging sets.  The conclusion belongs to the design of the benchmarks, not to our
+implementation choices.
+
+### Where the design effect comes from
+
+`granularity_icc.py` and `variance_components.py` split the variance of the
+outcome into the levels of the design.  The ranging residuals decompose (balanced
+row x anchor two-way model) as 4% row / 3% anchor / 94% interaction for UWB and 6%
+/ 20% / 74% for BLE: anchor identity matters more for BLE, where the five anchors
+over-report distance by 2.7-7.5 m on average against 0.38-0.96 m for the eight UWB
+anchors.  These are mean biases; the squared-error variance is dominated by the
+heavy-tailed row-by-anchor interaction, which is why the anchor component of the
+variance is smaller than the biases suggest.  The position error is far more
+structured: the nested shares are 46.3% between measurement positions, 18.4%
+between ten-row time blocks, 35.4% within block for UWB and 84.3% / 9.6% / 6.1% for
+BLE; on UJIIndoorLoc 10.0% building, 3.6% floor, 66.7% space, 19.6% position within
+space, 0% within position (duplicate fingerprints give identical errors); on
+UCI-402 39.1% zone and 60.9% position within zone.  In other words the error is
+mostly a property of *where you are* -- geometry and persistent obstruction -- not
+of the individual sample.
+
+The granularity ladder makes the same point from the other side: the ICC belongs
+to the unit, not to the data.  UJIIndoorLoc errors give ICC 0.17 with building as
+the unit, 0.80 with space and 0.97 with position; UWB ranging residuals give 0.02
+with anchor as the unit, 0.07 with position, 0.20 with position x anchor; BLE
+gives 0.20 / 0.19 / 0.86.  A design effect quoted without its unit is therefore
+meaningless: what makes a benchmark's row count an illusion is that the meaningful
+unit -- the measurement position (19 on ACL), the space (193 on UJIIndoorLoc), the
+zone (21 on UCI-402) -- supplies tens or hundreds of independent observations, not
+thousands of rows.  On UCI-402 the position level adds no further clustering
+(ICC 0.03, DEFF 1.0), so there the zone is the unit that matters.
 
 The analytic guarantees (`evalprotocol/theory.py`, verified by `theory_check`) pin the
 protocol's behaviour at the boundaries: with two baselines the exact paired design needs
@@ -166,14 +224,17 @@ loader downloads the files on first use and verifies SHA256 checksums.
 
 | Data set | Modality | Rows | Instances | Source |
 |---|---|---|---|---|
-| ACL UWB | range-based, 8 anchors | 2,210 | 19 trajectories | [doi:10.5281/zenodo.18373850](https://doi.org/10.5281/zenodo.18373850), CC BY 4.0 |
-| ACL BLE | range-based, 5 anchors | 11,166 | 19 trajectories | same release |
+| ACL UWB | range-based, 8 anchors | 2,210 | 19 measurement positions | [doi:10.5281/zenodo.18373850](https://doi.org/10.5281/zenodo.18373850), CC BY 4.0 |
+| ACL BLE | range-based, 5 anchors | 11,166 | 19 measurement positions | same release |
 | UJIIndoorLoc | WiFi fingerprint, 520 WAPs | 21,048 | 195 spatial units | [UCI 310](https://archive.ics.uci.edu/dataset/310/ujiindoorloc), doi:10.24432/C5MS59 |
 | UCI-402 | WiFi fingerprint, 31 APs | 1,539 | 21 zones | [UCI 402](https://archive.ics.uci.edu/dataset/402/), doi:10.24432/C55K6K |
 
 The ACL loader discards the four truth-bearing columns and audits the released split:
 all 660 rows of the released test file also appear in the training file, so the case
-study partitions by trajectory instead.
+study partitions by measurement position (``mess_id``) instead.  Each ACL
+``mess_id`` is a fixed spot in the cabin measured repeatedly over time (98-164 rows
+for UWB, 405-1,022 for BLE), not a moving track; the loader keeps the variable
+name ``trajectories`` for backward compatibility, but the unit is a position.
 
 ## Using the protocol with your own algorithms
 

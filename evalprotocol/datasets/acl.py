@@ -65,7 +65,13 @@ class ACLMeasurement:
 
 @dataclass
 class ACLData:
-    """Parsed ACL data set, grouped by measurement trajectory."""
+    """Parsed ACL data set, grouped by measurement position.
+
+    ``mess_id`` (T01..T19) is a fixed spot in the cabin measured repeatedly
+    over time, not a moving track: every row of one group shares the same
+    reference coordinate.  The attribute keeps the name ``trajectories`` for
+    backward compatibility; the statistical unit is a position.
+    """
 
     trajectories: Dict[str, List[ACLMeasurement]]
     anchors: Dict[str, Tuple[float, float]]
@@ -183,10 +189,11 @@ def audit_acl_split(data_dir: Optional[os.PathLike] = None) -> Dict[str, Any]:
 
 def acl_instance_factory(data: ACLData,
                          split_of: Mapping[int, str]):
-    """Create a factory that maps integer seeds to whole trajectories.
+    """Create a factory that maps integer seeds to whole measurement positions.
 
-    ``split_of`` maps seed -> split name.  Grouping by trajectory keeps
-    temporally adjacent measurements inside one split.
+    ``split_of`` maps seed -> split name.  Keeping all repeated measurements
+    of one position inside one split prevents the same spot from appearing in
+    both the calibration and the test set.
     """
     def factory(seed: int, split: str) -> Instance:
         if split_of.get(seed) != split:

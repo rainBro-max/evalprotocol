@@ -1,7 +1,9 @@
-# Runtime
-scipy>=1.10          # optional: exact Wilcoxon / Friedman tests; framework degrades gracefully
+# Runtime (the core protocol itself uses the standard library only)
+numpy>=1.24          # bootstrap checks and variance components
+scipy>=1.10          # exact Wilcoxon / Friedman, least_squares reference baselines
+scikit-learn>=1.3    # reference-implementation baselines (--public track)
 
 # Development / reproduction
 pytest>=7.0
 
-# Python >= 3.9, all other modules use the standard library only.
+# Python >= 3.9

@@ -33,6 +33,7 @@ from evalprotocol.examples.acl_real import score
 from evalprotocol.examples.multi_dataset import case_specs
 
 OUTDIR = os.path.join("output", "evalprotocol_design")
+OUTDIR_PUBLIC = os.path.join("output", "evalprotocol_design_public")
 
 
 def unit_rows(result: Any) -> List[List[float]]:
@@ -211,10 +212,11 @@ def analyse_case(name: str, protocol: EvaluationProtocol, algorithms) -> Dict[st
     }
 
 
-def main(only: Sequence[str] = ()) -> None:
-    os.makedirs(OUTDIR, exist_ok=True)
+def main(only: Sequence[str] = (), public: bool = False) -> None:
+    outdir = OUTDIR_PUBLIC if public else OUTDIR
+    os.makedirs(outdir, exist_ok=True)
     cases: List[Dict[str, Any]] = []
-    for name, cfg, factory, algos, extra in case_specs():
+    for name, cfg, factory, algos, extra in case_specs(public=public):
         if only and name not in only:
             continue
         protocol = EvaluationProtocol(cfg, factory, score)
@@ -278,8 +280,12 @@ def main(only: Sequence[str] = ()) -> None:
                 max(a["bootstrap"]["sd_ratio_iid_over_cluster"] for c in cases
                     for a in c["algorithms"].values() if a["bootstrap"])],
         }
+        summary["track"] = "public (scipy / scikit-learn)" if public else "author"
         payload = {"summary": summary, "cases": cases}
-        with open(os.path.join(OUTDIR, "design_effect.json"), "w", encoding="utf-8") as fh:
+        if public:
+            from evalprotocol.public_baselines import provenance
+            payload["provenance"] = provenance()
+        with open(os.path.join(outdir, "design_effect.json"), "w", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, indent=2, default=str)
         print("summary:", json.dumps(summary, indent=2))
 
@@ -287,4 +293,5 @@ def main(only: Sequence[str] = ()) -> None:
 if __name__ == "__main__":
     import sys
 
-    main([a for a in sys.argv[1:] if not a.startswith("-")])
+    args = sys.argv[1:]
+    main([a for a in args if not a.startswith("-")], public="--public" in args)

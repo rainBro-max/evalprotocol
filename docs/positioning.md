@@ -15,30 +15,30 @@ cannot support, plus the operational rules that follow.
 Preferred: 1. Fits an instrumentation/measurement-science venue (TIM reads
 "measurement", "effective sample size", "resolution limit" as its own vocabulary).
 
-## Abstract (draft, 249 words)
+## Abstract (draft, 250 words)
 
 Accuracy tables in indoor-localisation papers are compared row by row: hundreds
-or thousands of test measurements enter a significance test as if independent.
-They are not. Using four public benchmarks (two UWB/BLE ranging sets, two
-fingerprinting sets), eight algorithms each, and two implementation tracks
-(project code and scipy/scikit-learn), we measure how much of a benchmark's
-row count is real. Intra-class correlation
-ranges 0.015-1.000 and the design effect 6.5-607: 259-4,289 test rows carry
-the information of 7.1-414.5 independent units, and row-level
-standard errors are 2.5-24.6 times too small, which bootstrap on the same data
-confirms. Of 28 baseline comparisons, 16 are unresolved, 4 are pseudo-replicated
-and 8 are resolution-limited: the exact paired test cannot return a p-value
-below 2^(1-n), so with 7 units the Holm threshold (0.0073) is below the
-attainable floor (0.0156). Applied to whole leaderboards the floor implies that
-a k-entry ranking needs at least ceil(1 + log2(k(k-1)/(2 alpha))) units before
-any pair can be rejected: with 11 required for eight algorithms, 0 of 112
-pairwise differences are resolvable across the four benchmarks, even a 40-fold
-error. We close the design with two bounds: a benchmark needs at least
-max(floor(1 + log2(m/alpha)) + 1, n_power) independent units, and with G
-positions no number of rows buys more than G/rho effective units. A positive
-control on 65 real units certifies a 92% effect that the same data truncated to
-8 units cannot resolve. We recommend reporting independent units, n_eff, DEFF
-and the minimum detectable improvement alongside any accuracy comparison.
+or thousands of test measurements enter significance tests as if independent.
+They are not. Using four public benchmarks (two ranging, two fingerprinting),
+eight algorithms each and two implementation tracks (project code,
+scipy/scikit-learn), we measure how much of a benchmark's row count is real. Intra-class correlation ranges 0.015-1.000 and the design
+effect 6.5-607: 259-4,289 test rows carry the information of 7.1-414.5
+independent units, and row-level standard errors are 2.5-24.6 times too small,
+which bootstrap on the same data confirms. Of 28 baseline comparisons, 16 are
+unresolved, 4 pseudo-replicated and 8 resolution-limited: the exact paired
+test cannot return a p-value below 2^(1-n), so with 7 units the Holm threshold
+(0.0073) is below the attainable floor (0.0156). Applied to leaderboards, a
+k-entry ranking needs at least
+ceil(1 + log2(k(k-1)/(2 alpha))) units before any pair can be rejected: with
+11 required for eight algorithms, 0 of 112 pairwise differences are
+resolvable, even a 40-fold error. Two bounds close the design: a benchmark
+needs at least max(floor(1 + log2(m/alpha)) + 1, n_power) independent units,
+and with G positions no number of rows buys more than G/rho effective units. A
+positive control on 65 units certifies a 92% effect that the same data at 8
+units cannot resolve; on UCI HAR, 2,947 test rows from 9
+subjects are worth 135-757, and the same floor blocks all 28 pairwise
+comparisons. We recommend reporting independent units, n_eff, DEFF and the
+minimum detectable improvement with any accuracy comparison.
 
 ## Contributions
 
@@ -97,7 +97,17 @@ and the minimum detectable improvement alongside any accuracy comparison.
    DEFF is therefore a property of the data-solver pair and must be reported with
    the solver; a degenerate chain can make it vanish without the rows becoming
    informative, while ordinary per-row cleaning does not move it.
-7. **Reporting rules.** Report the number of independent units, n_eff, DEFF and
+7. **Propositions, and a cross-domain check.**  P6-P8 state the row-level
+   rejection probability `erfc(z / sqrt(2 DEFF))`, the iid-bootstrap coverage
+   `2 Phi(z / sqrt(DEFF)) - 1` and the ceiling / rows frontier with proofs; each
+   is verified numerically (max error 0.023 and 0.021 on 52 cells).  Applied
+   unchanged to UCI HAR (30 subjects; 9 test subjects, 2,947 windows, eight
+   scikit-learn classifiers) the diagnostic reproduces: n_eff 135-757 of 2,947
+   rows, 3 of 7 comparisons supported, 3 pseudo-replicated (RF: row-level
+   p = 1.6e-9, Holm 0.078) and 0 of 28 leaderboard pairs resolvable at 9 units
+   against a floor of 11, while Friedman p = 4.4e-6 and the bootstrap puts the
+   leader first in 95% of resamples.
+8. **Reporting rules.** Report the number of independent units, n_eff, DEFF and
    the minimum detectable improvement at the observed unit count (table in
    README); a claim below the resolvability boundary should be reported as
    unresolved, not as "no difference".
@@ -139,6 +149,7 @@ What this study adds, and what a reviewer should be asked to judge, is narrower:
 | section | content | figure / table |
 |---|---|---|
 | 1 Introduction | row counts read as n; 11 -> 7 -> 8 -> 0 headline | Fig. 4 (boundary) |
+| 2 Theory | P1-P8 with proofs (FWER, leakage, clustering, budget, power boundary, row-level level, coverage, ceiling) | — |
 | 2 Data and protocol | 4 data sets, 8 algorithms, two implementation tracks, truth isolation | Table 1 (data sets) |
 | 3 Design effect | ICC(1), Kish DEFF, n_eff, bootstrap check on real data | Fig. 1, Fig. 3 |
 | 4 What claims die of | four-way attribution, public-track replication | Table 2 (ladder), Table 3 (attribution) |
@@ -147,12 +158,16 @@ What this study adds, and what a reviewer should be asked to judge, is narrower:
 | 7 Where the effect comes from | granularity ladder with bootstrap CIs, variance shares | Fig. 2 |
 | 8 Design equation | floor, ceiling, effective level; positive control on 65 vs 8 units | Table 4 (design targets), Fig. 8 |
 | 9 Leaderboard resolution | pairwise floor, CD cliques, rank stability vs resolvability | Fig. 7 |
-| 10 Discussion | reporting rules; limits (illustrative audit sample; sub-domain) | — |
+| 10 Cross-domain check | UCI HAR: n_eff, attribution, leaderboard floor at 9 subjects | Fig. 9 |
+| 11 Discussion | reporting rules; limits (illustrative audit sample; sub-domain) | — |
 
 ## Open decisions for the author
 
 - Audit corpus: currently 8 open-access papers, all UJIIndoorLoc; expanding to
   30+ across two more benchmarks is the largest remaining upgrade.
+- Cross-domain evidence currently rests on one benchmark (UCI HAR, 9 test
+  subjects); a second non-localisation set would make the generalisation claim
+  harder to dismiss.
 - Authorship/affiliation: single author with no institutional affiliation is a
   screening risk at TIM; a co-author with an affiliation would change it.
 - Whether the protocol machinery (the seven rules) stays as a secondary section

@@ -177,7 +177,7 @@ def test_packaging_points_at_the_new_paper_not_the_superseded_one():
     with open(cff_path, encoding="utf-8") as fh:
         raw = fh.read()
     cff = yaml.safe_load(raw)
-    assert cff["version"] == "0.4.0"
+    assert cff["version"] == "0.5.0"
     assert "design-effect" in cff["title"].lower()
     assert "measurement science and technology" not in raw.lower()
     assert "under review" not in raw.lower()
@@ -293,7 +293,72 @@ def test_leaderboard_resolution_matches_json():
     assert "0.0156" in README and "0.0018" in README
     assert "1.84" in README and "0.018" in README
     assert "66%" in README
-    assert "Eight vector figures" in README
+    assert "Nine vector figures" in README
     assert "fig7_leaderboard" in README and "fig8_nomogram" in README
     assert "0 of 64" not in README
     assert "0 of 40 in the public track" in README
+
+
+def test_cross_domain_har_and_propositions_match_json():
+    cross_p = os.path.join(ROOT, "output", "evalprotocol_design", "cross_domain.json")
+    props_p = os.path.join(ROOT, "output", "evalprotocol_design", "propositions.json")
+    if not (os.path.exists(cross_p) and os.path.exists(props_p)):
+        pytest.skip("cross-domain / propositions outputs not generated in this checkout")
+    with open(cross_p, encoding="utf-8") as fh:
+        cross = json.load(fh)
+    with open(props_p, encoding="utf-8") as fh:
+        props = json.load(fh)
+
+    assert cross["n_units"] == 9 and cross["n_rows"] == 2947
+    assert cross["n_features"] == 561 and cross["n_train"] == 7352
+    assert cross["winner"] == "LSVC"
+    assert cross["algorithms"]["LSVC"]["accuracy"] == pytest.approx(0.9623, abs=5e-4)
+    assert cross["algorithms"]["GNB"]["accuracy"] == pytest.approx(0.7703, abs=5e-4)
+    assert cross["n_floor_at_m"] == 9 and cross["m_comparisons"] == 7
+
+    icc = [v["cluster"]["icc"] for v in cross["algorithms"].values()]
+    deff = [v["cluster"]["deff"] for v in cross["algorithms"].values()]
+    neff = [v["cluster"]["n_eff"] for v in cross["algorithms"].values()]
+    se = [v["cluster"]["se_inflation"] for v in cross["algorithms"].values()]
+    cov = [v["bootstrap"]["coverage_iid"] for v in cross["algorithms"].values()]
+    assert min(icc) == pytest.approx(0.009, abs=1e-3) and max(icc) == pytest.approx(0.064, abs=1e-3)
+    assert min(deff) == pytest.approx(3.9, abs=0.1) and max(deff) == pytest.approx(21.9, abs=0.1)
+    assert min(neff) == pytest.approx(135, abs=1.0) and max(neff) == pytest.approx(757, abs=1.0)
+    assert min(se) == pytest.approx(2.0, abs=0.1) and max(se) == pytest.approx(4.7, abs=0.1)
+    assert min(cov) == pytest.approx(0.35, abs=0.01) and max(cov) == pytest.approx(0.71, abs=0.01)
+
+    by = {r["baseline"]: r for r in cross["pairs"]}
+    labels = {b: r["label"] for b, r in by.items()}
+    assert sorted(labels.values()) == ["pseudo_replicated"] * 3 + ["supported"] * 3 + ["unresolved"]
+    assert set(b for b, l in labels.items() if l == "supported") == {"KNN5", "GNB", "CENTROID"}
+    assert labels["LOGREG"] == "unresolved"
+    assert by["RF"]["naive_row_p"] == pytest.approx(1.64e-9, rel=0.05)
+    assert by["RF"]["holm_p"] == pytest.approx(0.0781, abs=1e-3)
+    assert by["ET"]["holm_p"] == pytest.approx(0.25, abs=1e-3)
+    assert by["HGB"]["holm_p"] == pytest.approx(0.1484, abs=1e-3)
+    assert by["LOGREG"]["exact_p"] == pytest.approx(0.0391, abs=1e-3)
+    assert by["LOGREG"]["naive_row_p"] > 0.1
+
+    lb = cross["leaderboard"]
+    assert lb["n_pairs"] == 28 and lb["n_pairs_resolvable"] == 0
+    assert lb["n_min_for_any_pair"] == 11 and lb["n_cliques"] == 1
+    assert lb["critical_difference"] == pytest.approx(4.95, abs=0.02)
+    assert lb["friedman"]["p"] == pytest.approx(4.4e-6, rel=0.05)
+    assert lb["rank1_confidence"] == pytest.approx(0.95, abs=0.02)
+    assert lb["order"][0] == "LSVC"
+
+    assert props["P6"]["verified"] and props["P7_simulated"]["verified"]
+    assert props["P8"]["verified"] and props["corollary_leaderboard_floor"]["verified"]
+    assert props["P6"]["max_abs_error"] < 0.03
+    assert props["P7_real_cells"]["n_cells"] == 52
+
+    if README is None:
+        pytest.skip("no README in this checkout")
+    assert "0 of 28 pairs are resolvable" in README
+    assert "135-757" in README and "2.0-4.7" in README
+    assert "1.6e-9" in README and "0.078" in README
+    assert "4.4e-6" in README and "95%" in README
+    assert "Nine vector figures" in README
+    assert "fig9_cross_domain" in README
+    assert "Benchmark card" in README
+    assert "erfc(z / sqrt(2 DEFF))" in README

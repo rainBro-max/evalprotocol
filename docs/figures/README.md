@@ -78,3 +78,20 @@ threshold. (b) Independent units available (G) against the number required by
 the design equation for a 10% and a 20% improvement, per benchmark (22 and 9 on
 UJIIndoorLoc; 92 and 25 on ACL UWB; 148 and 39 on ACL BLE; 9 and 9 on UCI-402,
 where the floor binds).
+
+**Fig. 9.** Cross-domain check on UCI HAR (released subject-disjoint split: 21
+training subjects, 9 test subjects, 2,947 test windows, 561 features, eight
+scikit-learn classifiers). (a) Effective sample size n_eff per classifier
+(circles, log scale) against the 2,947 test rows (dash-dot line): n_eff spans
+135-757, so the table is worth 4.6-25% of its row count; DEFF 3.9-21.9 and
+ICC(1) 0.009-0.064. (b) For the seven comparisons against the best classifier
+(LSVC, 96.2%), the row-level Welch p (circles), the DEFF-corrected p (squares)
+and the exact Wilcoxon p after Holm over the seven comparisons (triangles),
+against the alpha = 0.05 line (dashed) and the Holm threshold alpha/7 = 0.0071
+(dotted). Three comparisons are supported (KNN5, GNB, CENTROID), three are
+pseudo-replicated (RF: 1.6e-9 -> 0.078; ET: 4.7e-4 -> 0.25; HGB: 2.8e-7 ->
+0.15) and one is unresolved (LOGREG, row-level p = 0.133 against an exact
+p = 0.039, the paired test being more sensitive here). The eight-classifier
+leaderboard needs 11 units (floor) and has 9: 0 of 28 pairs are resolvable
+although Friedman rejects equality (p = 4.4e-6) and the bootstrap puts LSVC
+first in 95% of resamples.

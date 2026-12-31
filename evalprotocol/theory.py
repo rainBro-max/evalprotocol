@@ -119,10 +119,79 @@ admissible design is n=7 (p_min=0.0156, Holm 0.0313); with m=4 it is n=8;
 at alpha=0.01 with m=2 it is n=9.  Designs at or below the boundary have
 zero power regardless of effect size -- a property of the rank test, not of
 the data.
+
+P6  Row-level test level under unit-level correlation
+-----------------------------------------------------
+Let a benchmark supply G independent units (positions, subjects, sessions)
+with r rows each, and let the error of a fixed algorithm on row (g, i) be
+
+    e_gi = mu_g + eps_gi,   mu_g ~ (0, rho sigma^2),  eps_gi ~ (0, (1-rho) sigma^2),
+
+independently.  Then the row-level mean over N = G r rows has variance
+sigma^2 DEFF / N with DEFF = 1 + (r - 1) rho, whereas a row-level test
+estimates sigma^2 / N.  Consequently the two-sided row-level test at nominal
+level alpha rejects a true null with probability
+
+    P(|Z| > z_{1-alpha/2} / sqrt(DEFF)) = erfc(z_{1-alpha/2} / sqrt(2 DEFF)),
+
+which tends to 1 as DEFF grows, while the unit-level test on the G unit means
+rejects with probability alpha.  Proof.  Var(mean) = (rho sigma^2)/G +
+(1-rho) sigma^2/(G r) = sigma^2 (1 + (r-1) rho)/(G r); the row-level standard
+error estimates sigma/sqrt(G r), so the test statistic is the unit-level one
+times sqrt(DEFF): |t_row| > z iff |Z| > z / sqrt(DEFF).  QED.
+
+P7  Coverage of the row-level bootstrap interval
+------------------------------------------------
+In the same model the iid (row-resampling) bootstrap reproduces the marginal
+variance sigma^2, so its standard deviation estimates sigma/sqrt(N), while
+the cluster (unit-resampling) bootstrap estimates sigma sqrt(DEFF/N).  The
+ratio of the two standard deviations is therefore
+
+    s_iid / s_cluster -> 1 / sqrt(DEFF),
+
+and the fraction of cluster-bootstrap draws that fall inside the nominal
+(1 - alpha) iid percentile interval is
+
+    coverage = 2 Phi(z_{1-alpha/2} * s_iid / s_cluster) - 1
+             -> 2 Phi(z_{1-alpha/2} / sqrt(DEFF)) - 1.
+
+Proof.  Both bootstrap distributions are asymptotically normal around the
+same estimate with standard deviations s_iid and s_cluster; a normal with
+standard deviation s_cluster lies within +/- z s_iid with probability
+2 Phi(z s_iid / s_cluster) - 1.  QED.  On the 52 benchmark cells the formula
+with the measured ratio matches the observed coverage to a mean absolute
+error of 0.021 (max 0.124), and with the theoretical ratio 1/sqrt(DEFF) to
+0.052.
+
+P8  A ceiling on effective units and the price of a position
+------------------------------------------------------------
+Under the model of P6 with G units of r rows each,
+
+    n_eff(r) = G r / (1 + (r - 1) rho)
+
+is strictly increasing in r with limit G / rho as r -> infinity, so no number
+of rows buys more than G / rho effective units.  For T > G the fewest rows
+that reach T < G / rho effective units is
+
+    N_min = ceil( G T (1 - rho) / (G - T rho) ),
+
+finite only for T < G / rho; for T <= G one row per unit suffices (N_min = G).
+Over all G the minimum is N_min = T at G = T, one row per unit.
+Proof.  n_eff(r) is a Möbius function of r with positive derivative
+G(1-rho)/(1+(r-1)rho)^2; inverting n_eff(r) = T gives
+r = T(1-rho)/(G - T rho), which is >= 1 iff T >= G, and N = G r.  The
+denominator is positive iff T < G/rho; at G = T the expression collapses to
+r = 1.  QED.
+
+Corollary (leaderboard floor).  Applying P5 to a k-entry leaderboard, which
+makes m = k(k-1)/2 comparisons, gives the pairwise floor
+n >= floor(1 + log2(k(k-1)/(2 alpha))) + 1 units below which no pair can be
+rejected at any effect size.
 """
 from __future__ import annotations
 
 import math
+from statistics import NormalDist
 from typing import Dict, List, Tuple
 
 __all__ = [
@@ -134,6 +203,8 @@ __all__ = [
     "leakage_rejection_prob",
     "k_star",
     "exact_wilcoxon_null",
+    "row_level_rejection_prob",
+    "iid_bootstrap_coverage",
 ]
 
 
@@ -250,3 +321,37 @@ def leakage_rejection_prob(n: int, lam: float, alpha: float = 0.05) -> float:
 def _bound_tests(n: int) -> List[Tuple[int, float]]:
     return [(lambda_, leakage_rejection_prob(n, lambda_))
             for lambda_ in (0.0, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0)]
+
+
+# ---------------------------------------------------------------------------
+# P6: row-level test level under unit-level correlation
+# ---------------------------------------------------------------------------
+def row_level_rejection_prob(deff: float, alpha: float = 0.05) -> float:
+    """Probability that a row-level two-sided test rejects a true null (P6).
+
+    The statistic is the unit-level one multiplied by sqrt(DEFF), so the
+    rejection probability is P(|Z| > z_{1-alpha/2} / sqrt(DEFF)).  At DEFF = 1
+    this is exactly alpha; it increases monotonically to 1.
+    """
+    if deff < 1.0 - 1e-12:
+        raise ValueError("DEFF must be >= 1")
+    z = NormalDist().inv_cdf(1.0 - alpha / 2.0)
+    return math.erfc(z / math.sqrt(2.0 * deff))
+
+
+# ---------------------------------------------------------------------------
+# P7: coverage of the row-level bootstrap interval
+# ---------------------------------------------------------------------------
+def iid_bootstrap_coverage(deff: float, level: float = 0.95) -> float:
+    """Coverage of the nominal ``level`` iid-bootstrap interval (P7).
+
+    ``2 Phi(z_{level} / sqrt(DEFF)) - 1`` with ``z_{level}`` the two-sided
+    normal quantile for ``level``.  At DEFF = 1 it returns ``level``; it is
+    decreasing in DEFF and tends to 0.
+    """
+    if deff < 1.0 - 1e-12:
+        raise ValueError("DEFF must be >= 1")
+    if not 0.0 < level < 1.0:
+        raise ValueError("level must lie in (0, 1)")
+    z = NormalDist().inv_cdf(0.5 + level / 2.0)
+    return max(0.0, 2.0 * NormalDist().cdf(z / math.sqrt(deff)) - 1.0)

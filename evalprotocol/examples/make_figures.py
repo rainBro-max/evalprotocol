@@ -11,6 +11,7 @@ result JSON written by the study scripts:
     fig6_design_equation rows frontier and the positive control across k units
     fig7_leaderboard      critical-difference diagram and rank stability
     fig8_nomogram         design nomogram: units vs detectable improvement
+    fig9_cross_domain     UCI HAR: n_eff per classifier and the p-value ladder
 
 Run:  python -m evalprotocol.examples.make_figures
 """
@@ -36,6 +37,7 @@ GRAN = os.path.join("output", "evalprotocol_design", "granularity_icc.json")
 DESIGN_EQ = os.path.join("output", "evalprotocol_design", "design_equation.json")
 POSITIVE = os.path.join("output", "evalprotocol_design", "positive_case.json")
 RANK = os.path.join("output", "evalprotocol_design", "ranking.json")
+CROSS = os.path.join("output", "evalprotocol_design", "cross_domain.json")
 
 DS_ORDER = ["acl_uwb", "acl_ble", "uji", "uci402"]
 DS_LABEL = {"acl_uwb": "ACL UWB", "acl_ble": "ACL BLE",
@@ -496,6 +498,62 @@ def fig_nomogram(eq, design, outdir):
     return _save(fig, "fig8_nomogram", outdir)
 
 
+# --------------------------------------------------------------------------
+# Figure 9: cross-domain check on UCI HAR
+# --------------------------------------------------------------------------
+def fig_cross_domain(cross, outdir):
+    plt.rcParams.update(RC)
+    algos = cross["algorithms"]
+    order = sorted(algos, key=lambda a: algos[a]["cluster"]["n_eff"])
+    n_rows = cross["n_rows"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9),
+                                   gridspec_kw={"width_ratios": [1.0, 1.15]})
+
+    ys = list(range(len(order)))
+    ne = [algos[a]["cluster"]["n_eff"] for a in order]
+    ax1.hlines(ys, 1.0, ne, color=GRID, lw=0.8, zorder=1)
+    ax1.plot(ne, ys, "o", color=SHADE[0], ms=4.5, zorder=3)
+    for i, a in enumerate(order):
+        ax1.text(ne[i] * 1.25, i, f"{ne[i]:.0f}", va="center", fontsize=6.2)
+    ax1.axvline(n_rows, color="#8a1f1f", lw=0.9, ls="-.")
+    ax1.text(n_rows * 0.92, len(order) - 0.35, f"{n_rows:,} rows", ha="right",
+             fontsize=6.2, color="#8a1f1f")
+    ax1.set_yticks(ys)
+    ax1.set_yticklabels(order, fontsize=6.6)
+    ax1.set_xscale("log")
+    ax1.set_xlim(1, n_rows * 2.2)
+    ax1.set_ylim(-0.6, len(order) - 0.3)
+    ax1.set_xlabel("effective sample size n_eff (log)")
+    ax1.set_title(f"(a) UCI HAR, {cross['n_units']} test subjects")
+    ax1.grid(axis="x", color=GRID, lw=0.4, alpha=0.5, which="both")
+
+    pairs = sorted(cross["pairs"], key=lambda r: r["naive_row_p"])
+    xs = list(range(len(pairs)))
+    naive = [max(r["naive_row_p"], 1e-16) for r in pairs]
+    corr = [max(r["corrected_p"], 1e-16) for r in pairs]
+    holm = [max(r["holm_p"], 1e-16) for r in pairs]
+    ax2.plot(xs, naive, "o", color=SHADE[3], ms=4.0, label="row-level Welch p")
+    ax2.plot(xs, corr, "s", color=SHADE[1], ms=4.0, label="DEFF-corrected p")
+    ax2.plot(xs, holm, "^", color=SHADE[0], ms=4.0, label="exact Wilcoxon, Holm")
+    ax2.axhline(0.05, color="#777777", lw=0.8, ls="--")
+    ax2.axhline(0.05 / cross["m_comparisons"], color="#777777", lw=0.8, ls=":")
+    ax2.text(len(pairs) - 0.5, 0.05, " alpha", va="bottom", ha="right",
+             fontsize=6.0, color="#555555")
+    ax2.text(len(pairs) - 0.5, 0.05 / cross["m_comparisons"], " alpha/7",
+             va="bottom", ha="right", fontsize=6.0, color="#555555")
+    ax2.set_yscale("log")
+    ax2.set_ylim(1e-16, 3.0)
+    ax2.set_xticks(xs)
+    ax2.set_xticklabels([f"vs {r['baseline']}" for r in pairs], rotation=30,
+                        ha="right", fontsize=6.0)
+    ax2.set_ylabel("p-value")
+    ax2.set_title("(b) seven comparisons against the best classifier")
+    ax2.legend(frameon=False, loc="lower left", handlelength=1.2, fontsize=6.0)
+    ax2.grid(color=GRID, lw=0.4, alpha=0.5, which="both")
+    fig.tight_layout()
+    return _save(fig, "fig9_cross_domain", outdir)
+
+
 def main(outdir: str = OUTDIR) -> List[str]:
     os.makedirs(outdir, exist_ok=True)
     author = _load(DESIGN)
@@ -518,6 +576,9 @@ def main(outdir: str = OUTDIR) -> List[str]:
     rank = _load(RANK)
     if rank is not None:
         paths += fig_leaderboard(rank, outdir)
+    cross = _load(CROSS)
+    if cross is not None:
+        paths += fig_cross_domain(cross, outdir)
     for p in paths:
         print("wrote", p)
     return paths

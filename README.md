@@ -105,6 +105,14 @@ python -m evalprotocol.examples.positive_case
 python -m evalprotocol.examples.ranking_study
 python -m evalprotocol.examples.ranking_study --public
 
+# Propositions P6-P8 and the leaderboard-floor corollary: simulation and
+# closed-form checks (~10 s)
+python -m evalprotocol.examples.propositions_check
+
+# Cross-domain check on UCI HAR (30 subjects; 9 test subjects, 2,947 rows,
+# eight scikit-learn classifiers, ~50 s once the 61 MB archive is extracted)
+python -m evalprotocol.examples.cross_domain
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -289,6 +297,24 @@ units than any corrected test needs.  The corpus is an illustrative sample -- ei
 papers from one benchmark, screened by hand -- not a prevalence estimate for the
 field, and the claims here are scoped to it.
 
+### The propositions the numbers rest on
+
+Every empirical statement below is the finite-sample instance of a proposition
+stated with its proof in `evalprotocol/theory.py`; `propositions_check.py`
+verifies the numeric predictions (P1-P5 by `theory_check.py`):
+
+| | statement | numeric check |
+|---|---|---|
+| P6 | a row-level two-sided test of a true null rejects with probability `erfc(z / sqrt(2 DEFF))` | simulation at G = 7, r = 40: DEFF 4.9 -> 0.364 against 0.376 predicted; 12.7 -> 0.584 / 0.582; 20.5 -> 0.688 / 0.665; 32.2 -> 0.750 / 0.730 (max error 0.023), while the unit-level test stays at 0.045-0.048 |
+| P7 | the iid bootstrap interval covers with probability `2 Phi(z s_iid / s_cluster) - 1`, i.e. `2 Phi(z / sqrt(DEFF)) - 1` | simulation matches the ratio form to 0.046; on the 52 benchmark cells the closed form matches observed coverage to 0.021 (measured ratio) and 0.052 (DEFF) |
+| P8 | `n_eff(r) = G r / (1 + (r - 1) rho)` rises to the ceiling `G / rho`; for T > G reaching T < G / rho takes `ceil(G T (1 - rho) / (G - T rho))` rows, for T <= G one row per unit, and the minimum over G is N = T at G = T | monotonicity, the bound, the closed form and its minimality verified numerically |
+| Cor. | `pairwise_floor(k) = min_pairs(alpha, k(k - 1) / 2)` | holds for k = 2..12 |
+
+P6 is the statement behind "row-level tests reject almost everything": at
+DEFF = 20 a true null is rejected 69% of the time at the nominal 5%.  P7 is
+the statement behind the coverage column of the bootstrap check.  P8 is the
+ceiling: rows buy less and less, positions buy the rest.
+
 ### The design equation: a floor, a ceiling, and the price of a position
 
 The resolution ladder and the MDE are two halves of one planning statement
@@ -372,9 +398,49 @@ wants to resolve its own leaderboard needs at least 11 independent positions
 for eight entries, and the design equation above says what each further
 comparison costs.
 
+### Cross-domain check: the same diagnostic on UCI HAR
+
+To test whether the finding is a property of localisation rather than of
+benchmarking in general, the same machinery is applied unchanged to a
+classification benchmark: UCI HAR (30 subjects, 561 features, 6 activities),
+using the released subject-disjoint split (21 training subjects, 9 test
+subjects, 2,947 test windows) and eight scikit-learn classifiers
+(`cross_domain.py`, Fig. 9):
+
+| | localisation (4 benchmarks) | UCI HAR |
+|---|---|---|
+| independent units G | 7-65 | 9 |
+| test rows | 259-4,289 | 2,947 |
+| ICC(1) | 0.015-1.000 | 0.009-0.064 |
+| DEFF | 6.5-607 | 3.9-21.9 |
+| n_eff | 7.1-414.5 | 135-757 |
+| SE inflation | 2.5-24.6 | 2.0-4.7 |
+| iid bootstrap coverage (nominal 95%) | 4.3-76.9% | 35-71% |
+
+Accuracies span 77.0% (GNB) to 96.2% (LSVC). Against LSVC three of seven
+comparisons are supported after Holm (KNN5, GNB, CENTROID), one is unresolved
+(LOGREG) and three are pseudo-replicated: RF is 3.6 points behind with a
+row-level p of 1.6e-9, but the DEFF-corrected p is 0.13 and the exact Holm p
+0.078; ET (4.7e-4 -> 0.25) and HGB (2.8e-7 -> 0.15) behave the same way. On
+the leaderboard the eight classifiers need 11 units before any pair can be
+rejected; with 9 test subjects **0 of 28 pairs are resolvable**, while
+Friedman rejects equality (p = 4.4e-6), the Nemenyi CD (4.95) leaves a single
+clique and the bootstrap puts LSVC first in 95% of resamples. The unit-level
+paired test can also be *more* sensitive than the row-level one: LSVC against
+LOGREG has exact p = 0.039 against a row-level p of 0.133, because pairing
+removes the between-subject variance; it is simply not below the Holm
+threshold (0.0071).
+
+The failure modes travel -- a 2,947-row table is worth 135-757 independent
+rows, and the leaderboard floor (11) is above the number of test subjects (9)
+even though the split is subject-disjoint and row-level p-values reach
+1e-106 -- and the diagnostic is not a blanket veto: on the same data it
+certifies three differences, flags three as pseudo-replicated and calls one
+unresolved.
+
 ## Figures
 
-Eight vector figures (PDF + 300-dpi PNG) are produced by
+Nine vector figures (PDF + 300-dpi PNG) are produced by
 `python -m evalprotocol.examples.make_figures` into `output/figures`; a copy with
 full captions sits in `docs/figures/`.
 
@@ -388,12 +454,14 @@ full captions sits in `docs/figures/`.
 | `fig6_design_equation` | rows-versus-positions frontier; positive control across k units |
 | `fig7_leaderboard` | Nemenyi critical-difference diagram and bootstrap rank stability |
 | `fig8_nomogram` | design nomogram (MDE vs units) and units available vs required |
+| `fig9_cross_domain` | UCI HAR: n_eff per classifier; row-level, DEFF-corrected and exact p |
 
 ![Design effects](docs/figures/fig1_design_effect.png)
 ![Granularity ladder](docs/figures/fig2_granularity.png)
 ![Design equation and positive control](docs/figures/fig6_design_equation.png)
 ![Leaderboard resolution](docs/figures/fig7_leaderboard.png)
 ![Design nomogram](docs/figures/fig8_nomogram.png)
+![Cross-domain check](docs/figures/fig9_cross_domain.png)
 
 ## Public data sets
 
@@ -413,6 +481,23 @@ study partitions by measurement position (``mess_id``) instead.  Each ACL
 ``mess_id`` is a fixed spot in the cabin measured repeatedly over time (98-164 rows
 for UWB, 405-1,022 for BLE), not a moving track; the loader keeps the variable
 name ``trajectories`` for backward compatibility, but the unit is a position.
+
+## Benchmark card: your table, one command
+
+`evalprotocol.card` turns a long-format results table (one row per measurement,
+`algorithm,unit,value`) into the same report the paper builds by hand:
+
+```bash
+python -m evalprotocol.card results.csv --boot 400 --json card.json
+```
+
+It prints, for every algorithm, rows, mean, ICC(1), DEFF, n_eff and SE
+inflation; the exact-test floor for the `m` comparisons and whether the
+benchmark clears it; the best algorithm against every other one with the naive
+row-level p, the DEFF-corrected p, the paired exact Wilcoxon p after Holm, the
+minimum detectable improvement and the attribution label; and the leaderboard
+floor for `k` entries.  The `unit` column is the independent replicate --
+a measurement position, a subject, a session -- not the row.
 
 ## Using the protocol with your own algorithms
 
@@ -454,7 +539,7 @@ effect, resolvability or attribution results on which the current claims rest.
 
 ## Citation
 
-`CITATION.cff` (version 0.2.0) carries the software metadata and a `preferred-citation`
+`CITATION.cff` (version 0.5.0) carries the software metadata and a `preferred-citation`
 for the paper in preparation.  Archive a release on Zenodo and cite the DOI:
 <https://doi.org/10.5281/zenodo.25049786>.
 

@@ -124,8 +124,12 @@ def score(instance, prediction) -> Dict[str, float]:
         if valid_err else float("nan")
     mean_all = math.sqrt(sum(e * e for e in errs) / len(errs)) if errs else float("nan")
     coverage = sum(instance.valid) / len(instance.valid)
+    # ``row_errors`` holds the rows the instance declares valid.  Rows with an
+    # unidentifiable position are excluded rather than scored as zero error:
+    # a placeholder zero would look like a perfect prediction and would
+    # silently shrink every row-level statistic.
     return {"rmse": rmse, "mean_all": mean_all, "coverage": coverage,
-            "row_errors": errs}
+            "row_errors": valid_err}
 
 
 def loose_analysis(study, metric: str = "rmse") -> Dict[str, Any]:
@@ -137,10 +141,10 @@ def loose_analysis(study, metric: str = "rmse") -> Dict[str, Any]:
     for name, res in study.test.items():
         if name == winner:
             continue
-        w = [e for scores in study.test[winner].by_seed.values()
-             for s in scores for e in s.get("row_errors", [])]
-        b = [e for scores in res.by_seed.values()
-             for s in scores for e in s.get("row_errors", [])]
+        w = [e for trials in study.test[winner].by_seed.values()
+             if trials for e in trials[0].get("row_errors", [])]
+        b = [e for trials in res.by_seed.values()
+             if trials for e in trials[0].get("row_errors", [])]
         if not w or not b:
             continue
         t, p = stats.ttest_ind(w, b, equal_var=False)

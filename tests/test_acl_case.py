@@ -53,7 +53,7 @@ def test_scorer_uses_validity_mask(acl):
     assert s["coverage"] == pytest.approx(expected_coverage)
     # Two rows carry non-finite ranges; conditional RMSE excludes them.
     assert expected_coverage < 1.0
-    assert len(s["row_errors"]) == len(inst.truth)
+    assert len(s["row_errors"]) == sum(inst.valid)
 
 
 def test_released_split_leakage_is_detected():

@@ -67,13 +67,18 @@ python -m evalprotocol.examples.theory_check
 # Audit of published comparisons on UJIIndoorLoc (~110 s, no download)
 python -m evalprotocol.examples.published_audit
 
+# Design effects and effective sample sizes of the four data sets
+# (ICC, Kish DEFF, n_eff per data set x algorithm, ~3.5 min)
+python -m evalprotocol.examples.design_effect_study
+
 # Full test suite
 python -m pytest tests/ -q
 ```
 
 Outputs are written to `output/evalprotocol_demo/`, `output/evalprotocol_acl/`,
 `output/evalprotocol_validation/`, `output/evalprotocol_multi/`,
-`output/evalprotocol_theory/` and `output/evalprotocol_audit/`,
+`output/evalprotocol_theory/`, `output/evalprotocol_audit/` and
+`output/evalprotocol_design/`,
 including the main and inference tables, the auto-generated methods paragraph, the
 claim audit, the manifest, per-instance raw results, and `case_study.json` / `summary.json` — the
 machine-readable source of every number quoted in the paper.
@@ -105,6 +110,18 @@ paired Wilcoxon + Holm gate accepts none. The disagreement is concentrated in th
 ranging data sets (4/7 and 7/7 loose claims, 0/7 protocol claims); on the fingerprint
 data sets neither rule finds an effect that survives correction.
 
+Those 11 claims do not all die for the same reason (design_effect_study.py). Counting
+the independent units behind each benchmark gives ICC 0.015-1.000 (median 0.705) and
+Kish design effects of 6.5-607 (median 21.8): the 259-4,336 test rows carry the
+information of 7-86 independent units, so a naive row-level standard error is 2.5-24.6
+times too small. Paying the design effect removes 4 of the 11 claims (all four on ACL
+UWB, where the differences are 6.5-28%): p moves from 0.000-0.038 to 0.27-0.76. The
+remaining 7 (all on ACL BLE, where the centroid baseline is 65-98% better) survive the
+design-effect correction and are removed only by pairing plus multiplicity: with 7 units
+and 7 comparisons the exact Wilcoxon test cannot go below p = 0.0156 while Holm needs
+0.0073. They are not wrong, they are uncertifiable -- and no better test can rescue
+them, because the benchmark supplies too few independent units.
+
 The analytic guarantees (`evalprotocol/theory.py`, verified by `theory_check`) pin the
 protocol's behaviour at the boundaries: with two baselines the exact paired design needs
 `n >= 7` pairs before any claim is possible at all, and at `n = 7` only fully concordant
@@ -117,8 +134,9 @@ The audit of eight open-access UJIIndoorLoc papers (`audit_corpus.py`,
 six different partitions of the same benchmark, the same-named baselines differing by
 43.5-196.8% across papers, and eight reversed method rankings. Under the protocol the
 paired-difference dispersion on the same benchmark is 1.21 m (18.6% of the mean), so a
-20% improvement would be detectable with about ten paired units: the evidence gap is
-comparability, not sample size.
+20% improvement would be detectable with about ten paired units. The gap is therefore
+not only comparability: most of the audited benchmarks also supply fewer independent
+units than any corrected test needs.
 
 ## Public data sets
 

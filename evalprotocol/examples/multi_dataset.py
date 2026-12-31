@@ -291,10 +291,10 @@ def loose_row_analysis(test: Dict[str, Any], selected: str) -> Dict[str, Any]:
     for name, res in test.items():
         if name == selected:
             continue
-        w = [e for scores in test[selected].by_seed.values()
-             for s in scores for e in s.get("row_errors", [])]
-        b = [e for scores in res.by_seed.values()
-             for s in scores for e in s.get("row_errors", [])]
+        w = [e for trials in test[selected].by_seed.values()
+             if trials for e in trials[0].get("row_errors", [])]
+        b = [e for trials in res.by_seed.values()
+             if trials for e in trials[0].get("row_errors", [])]
         if not w or not b:
             continue
         t, p = stats.ttest_ind(w, b, equal_var=False)
@@ -357,63 +357,74 @@ def run_case(name: str, config: ProtocolConfig, factory, algorithms,
     return case
 
 
+
+def case_specs() -> List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[str, Any]]]:
+    """Return ``(name, config, factory, algorithms, extra)`` for every data set.
+
+    Shared by :func:`main` and by ``design_effect_study`` so that both scripts
+    always evaluate exactly the same instances with the same protocol.
+    """
+    specs: List[Tuple[str, ProtocolConfig, Any, Dict[str, Any], Dict[str, Any]]] = []
+
+    data = load_acl()
+    specs.append((
+        "acl_uwb",
+        ProtocolConfig(splits={"dev": [1, 6], "validation": [7, 6],
+                              "test": [13, 7]},
+                       restarts=2, budget=8000, budget_tolerance=1.05,
+                       alpha=0.05, metric="rmse", isolate=True,
+                       description="ACL UWB multi-dataset case"),
+        acl_instance_factory(data, SPLIT_OF), RANGE_ALGOS,
+        {"n_rows": data.n_rows, "n_trajectories": len(data.trajectory_ids())}))
+
+    data = load_acl_ble()
+    specs.append((
+        "acl_ble",
+        ProtocolConfig(splits={"dev": [1, 6], "validation": [7, 6],
+                              "test": [13, 7]},
+                       restarts=2, budget=40000, budget_tolerance=1.05,
+                       alpha=0.05, metric="rmse", isolate=True,
+                       description="ACL BLE multi-dataset case"),
+        acl_instance_factory(data, SPLIT_OF), RANGE_ALGOS,
+        {"n_rows": data.n_rows, "n_trajectories": len(data.trajectory_ids())}))
+
+    data = load_uji()
+    keys, split_of = uji_splits(data)
+    n = len(keys)
+    specs.append((
+        "uji",
+        ProtocolConfig(splits={"dev": [0, n // 3],
+                               "validation": [n // 3, n // 3],
+                               "test": [2 * (n // 3), n - 2 * (n // 3)]},
+                       restarts=1, budget=10000, budget_tolerance=1.05,
+                       alpha=0.05, metric="rmse", isolate=True,
+                       description="UJIIndoorLoc fingerprint case"),
+        uji_instance_factory(data, keys, split_of), FP_ALGOS,
+        {"n_rows": data.n_rows, "n_groups_used": n}))
+
+    data = load_uci402()
+    keys, split_of = uci402_splits(data)
+    n = len(keys)
+    specs.append((
+        "uci402",
+        ProtocolConfig(splits={"dev": [0, n // 3],
+                               "validation": [n // 3, n // 3],
+                               "test": [2 * (n // 3), n - 2 * (n // 3)]},
+                       restarts=1, budget=5000, budget_tolerance=1.05,
+                       alpha=0.05, metric="rmse", isolate=True,
+                       description="UCI-402 fingerprint case"),
+        uci402_instance_factory(data, keys, split_of), FP_ALGOS,
+        {"n_rows": data.n_rows, "n_groups_used": n}))
+    return specs
+
+
 def main(only: Sequence[str] = ()) -> None:
     os.makedirs(OUTDIR, exist_ok=True)
     cases: List[Dict[str, Any]] = []
-
-    if not only or "acl_uwb" in only:
-        data = load_acl()
-        cfg = ProtocolConfig(splits={"dev": [1, 6], "validation": [7, 6],
-                                     "test": [13, 7]},
-                             restarts=2, budget=8000, budget_tolerance=1.05,
-                             alpha=0.05, metric="rmse", isolate=True,
-                             description="ACL UWB multi-dataset case")
-        cases.append(run_case(
-            "acl_uwb", cfg, acl_instance_factory(data, SPLIT_OF),
-            RANGE_ALGOS,
-            {"n_rows": data.n_rows, "n_trajectories": len(data.trajectory_ids())}))
-
-    if not only or "acl_ble" in only:
-        data = load_acl_ble()
-        cfg = ProtocolConfig(splits={"dev": [1, 6], "validation": [7, 6],
-                                     "test": [13, 7]},
-                             restarts=2, budget=40000, budget_tolerance=1.05,
-                             alpha=0.05, metric="rmse", isolate=True,
-                             description="ACL BLE multi-dataset case")
-        cases.append(run_case(
-            "acl_ble", cfg, acl_instance_factory(data, SPLIT_OF),
-            RANGE_ALGOS,
-            {"n_rows": data.n_rows, "n_trajectories": len(data.trajectory_ids())}))
-
-    if not only or "uji" in only:
-        data = load_uji()
-        keys, split_of = uji_splits(data)
-        n = len(keys)
-        cfg = ProtocolConfig(splits={"dev": [0, n // 3],
-                                     "validation": [n // 3, n // 3],
-                                     "test": [2 * (n // 3), n - 2 * (n // 3)]},
-                             restarts=1, budget=10000, budget_tolerance=1.05,
-                             alpha=0.05, metric="rmse", isolate=True,
-                             description="UJIIndoorLoc fingerprint case")
-        cases.append(run_case(
-            "uji", cfg, uji_instance_factory(data, keys, split_of),
-            FP_ALGOS,
-            {"n_rows": data.n_rows, "n_groups_used": n}))
-
-    if not only or "uci402" in only:
-        data = load_uci402()
-        keys, split_of = uci402_splits(data)
-        n = len(keys)
-        cfg = ProtocolConfig(splits={"dev": [0, n // 3],
-                                     "validation": [n // 3, n // 3],
-                                     "test": [2 * (n // 3), n - 2 * (n // 3)]},
-                             restarts=1, budget=5000, budget_tolerance=1.05,
-                             alpha=0.05, metric="rmse", isolate=True,
-                             description="UCI-402 fingerprint case")
-        cases.append(run_case(
-            "uci402", cfg, uci402_instance_factory(data, keys, split_of),
-            FP_ALGOS,
-            {"n_rows": data.n_rows, "n_groups_used": n}))
+    for name, cfg, factory, algos, extra in case_specs():
+        if only and name not in only:
+            continue
+        cases.append(run_case(name, cfg, factory, algos, extra))
 
     if cases:
         summary = {

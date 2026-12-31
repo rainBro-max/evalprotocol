@@ -482,6 +482,14 @@ study partitions by measurement position (``mess_id``) instead.  Each ACL
 for UWB, 405-1,022 for BLE), not a moving track; the loader keeps the variable
 name ``trajectories`` for backward compatibility, but the unit is a position.
 
+The cross-domain check uses UCI HAR (archive id 240, 61 MB).  The archive is
+not redistributed here: download
+`human+activity+recognition+using+smartphones.zip` from
+<https://archive.ics.uci.edu/dataset/240/> into `data/public/har/har.zip`;
+`evalprotocol.datasets.har` extracts it on first use and reads only the
+released training and test files.  The released split is subject-disjoint
+(21 training subjects, 9 test subjects).
+
 ## Benchmark card: your table, one command
 
 `evalprotocol.card` turns a long-format results table (one row per measurement,

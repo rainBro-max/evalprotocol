@@ -1,0 +1,325 @@
+"""Paper figures for the design-effect / resolvability study.
+
+Produces five vector figures (PDF + 300-dpi PNG) in ``output/figures`` from the
+result JSON written by the study scripts:
+
+    fig1_design_effect   cell-level DEFF and n_eff vs rows (both tracks)
+    fig2_granularity     ICC ladder with cluster-bootstrap intervals
+    fig3_bootstrap       iid-bootstrap coverage and sd-ratio vs theory
+    fig4_resolvability   region where the exact paired test can reject at all
+    fig5_mde             smallest detectable improvement against units
+
+Run:  python -m evalprotocol.examples.make_figures
+"""
+from __future__ import annotations
+
+import json
+import os
+from typing import Any, Dict, List, Optional
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+
+from evalprotocol.power import mde_paired  # noqa: E402
+from evalprotocol.theory import min_pairs  # noqa: E402
+
+OUTDIR = os.path.join("output", "figures")
+DESIGN = os.path.join("output", "evalprotocol_design", "design_effect.json")
+DESIGN_PUBLIC = os.path.join("output", "evalprotocol_design_public", "design_effect.json")
+GRAN = os.path.join("output", "evalprotocol_design", "granularity_icc.json")
+
+DS_ORDER = ["acl_uwb", "acl_ble", "uji", "uci402"]
+DS_LABEL = {"acl_uwb": "ACL UWB", "acl_ble": "ACL BLE",
+            "uji": "UJIIndoorLoc", "uci402": "UCI-402"}
+SHADE = ["#3b6ea5", "#c46a3f", "#4c8a5a", "#7a5ea8"]
+INK = "#222222"
+GRID = "#cccccc"
+
+RC = {
+    "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8,
+    "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
+    "axes.edgecolor": INK, "axes.labelcolor": INK, "text.color": INK,
+    "xtick.color": INK, "ytick.color": INK,
+    "axes.spines.top": False, "axes.spines.right": False,
+    "figure.dpi": 120, "savefig.bbox": "tight",
+}
+
+
+def _load(path: str) -> Optional[Dict[str, Any]]:
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _save(fig, stem: str, outdir: str) -> List[str]:
+    paths = []
+    for ext in ("pdf", "png"):
+        p = os.path.join(outdir, f"{stem}.{ext}")
+        fig.savefig(p, dpi=300)
+        paths.append(p)
+    plt.close(fig)
+    return paths
+
+
+def _cells(study: Dict[str, Any]) -> List[Dict[str, Any]]:
+    rows = []
+    for c in study["cases"]:
+        for algo, v in c["algorithms"].items():
+            ab = v.get("abs")
+            if not ab:
+                continue
+            rows.append({
+                "dataset": c["dataset"], "algo": algo,
+                "deff": ab["deff"], "n_eff": ab["n_eff"],
+                "n_rows": ab["n_rows"], "icc": ab["icc"],
+                "se_inflation": ab["se_inflation"],
+                "coverage_iid": v["bootstrap"]["coverage_iid"],
+                "sd_ratio": v["bootstrap"]["sd_ratio_iid_over_cluster"],
+                "theory_ratio": v["bootstrap"]["theory_ratio"],
+            })
+    return rows
+
+
+# --------------------------------------------------------------------------
+# Figure 1: cell-level design effect (author track + public track overlay)
+# --------------------------------------------------------------------------
+def fig_design_effect(author, public, outdir):
+    plt.rcParams.update(RC)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9))
+
+    ax = axes[0]
+    cells = _cells(author)
+    pub = _cells(public) if public else []
+    medians = []
+    for i, ds in enumerate(DS_ORDER):
+        ys = [c["deff"] for c in cells if c["dataset"] == ds]
+        xs = [i + (j % 7 - 3) * 0.055 - 0.10 for j in range(len(ys))]
+        ax.scatter(xs, ys, s=14, color=SHADE[i], alpha=0.85, linewidths=0,
+                   label="_nolegend_")
+        if ys:
+            m = sorted(ys)[len(ys) // 2]
+            medians.append(m)
+            ax.hlines(m, i - 0.28 - 0.10, i + 0.28 - 0.10, color=INK, lw=1.2)
+        py = [c["deff"] for c in pub if c["dataset"] == ds]
+        px = [i + (j % 5 - 2) * 0.05 + 0.10 for j in range(len(py))]
+        ax.scatter(px, py, s=16, facecolors="none", edgecolors=SHADE[i],
+                   linewidths=0.9, marker="D")
+    ax.set_yscale("log")
+    ax.set_xticks(range(4))
+    ax.set_xticklabels([DS_LABEL[d] for d in DS_ORDER])
+    ax.set_ylabel("design effect DEFF  (log scale)")
+    ax.axhline(1.0, color=GRID, lw=0.8, ls=":")
+    ax.set_title("(a) Every cell's design effect")
+    ax.grid(axis="y", color=GRID, lw=0.4, alpha=0.6)
+    for i, m in enumerate(medians):
+        ax.annotate(f"{m:.0f}", xy=(i + 0.22, m), xytext=(2, 0),
+                    textcoords="offset points", ha="left", va="center",
+                    fontsize=6.5)
+    ax.set_xlim(-0.45, 3.62)
+    ax.legend(handles=[plt.Line2D([], [], marker="o", ls="none", color=INK, ms=4,
+                                  label="author track"),
+                       plt.Line2D([], [], marker="D", ls="none", mfc="none",
+                                  mec=INK, ms=4, label="public track")],
+              loc="upper right", frameon=False, handletextpad=0.4)
+
+    ax = axes[1]
+    for c in cells:
+        i = DS_ORDER.index(c["dataset"])
+        ax.scatter(c["n_rows"], c["n_eff"], s=14, color=SHADE[i], alpha=0.85,
+                   linewidths=0, label=DS_LABEL[c["dataset"]] if False else "_nolegend_")
+    xs = [c["n_rows"] for c in cells]
+    lo, hi = min(xs) * 0.8, max(xs) * 1.3
+    ax.plot([lo, hi], [lo, hi], color=GRID, lw=0.9, ls="--")
+    ax.annotate("n_eff = rows", xy=(hi * 0.42, hi * 0.42), rotation=30,
+                fontsize=6.5, color="#777777", ha="center", va="bottom")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xticks([300, 1000, 3000])
+    ax.set_xticklabels(["300", "1,000", "3,000"])
+    ax.set_yticks([10, 30, 100, 300])
+    ax.set_yticklabels(["10", "30", "100", "300"])
+    ax.minorticks_off()
+    ax.set_xlabel("test rows")
+    ax.set_ylabel("effective sample size  n_eff")
+    ax.set_title("(b) Rows are not independent units")
+    ax.grid(color=GRID, lw=0.4, alpha=0.5)
+    handles = [Patch(facecolor=SHADE[i], label=DS_LABEL[d])
+               for i, d in enumerate(DS_ORDER)]
+    ax.legend(handles=handles, loc="upper left", frameon=False,
+              handlelength=0.9, borderaxespad=0.2)
+    fig.tight_layout()
+    return _save(fig, "fig1_design_effect", outdir)
+
+
+# --------------------------------------------------------------------------
+# Figure 2: granularity ladder with cluster-bootstrap intervals
+# --------------------------------------------------------------------------
+def fig_granularity(gran, outdir):
+    plt.rcParams.update(RC)
+    fig, axes = plt.subplots(3, 2, figsize=(7.0, 5.6))
+    panels = []
+    for tech in ("uwb", "ble"):
+        panels.append((f"ranging {tech.upper()}: |residual|", gran["ranging_residual"][tech]))
+    for ds in DS_ORDER:
+        panels.append((f"{DS_LABEL[ds]}: position error", gran["position_error"][ds]))
+
+    for ax, (title, blk) in zip(axes.ravel(), panels):
+        ladder = blk["granularity"]
+        names, ys, lo, hi = [], [], [], []
+        for g in ladder:
+            names.append(f"{g['unit'].replace('_', ' ')}  k={g['n_clusters']}")
+            ys.append(g["icc"]); lo.append(g.get("icc_lo", g["icc"]))
+            hi.append(g.get("icc_hi", g["icc"]))
+        ys_i = list(range(len(ys)))
+        err = [[y - l for y, l in zip(ys, lo)], [h - y for y, h in zip(ys, hi)]]
+        ax.errorbar(ys, ys_i, xerr=err, fmt="o", ms=3.2, color=INK,
+                    ecolor="#555555", elinewidth=0.8, capsize=2)
+        ax.set_yticks(ys_i)
+        ax.set_yticklabels(names, fontsize=6.3)
+        ax.set_xlim(-0.03, 1.03)
+        ax.set_xlabel("ICC(1)")
+        ax.set_title(title, loc="left")
+        ax.grid(axis="x", color=GRID, lw=0.4, alpha=0.6)
+        ax.invert_yaxis()
+    fig.tight_layout()
+    return _save(fig, "fig2_granularity", outdir)
+
+
+# --------------------------------------------------------------------------
+# Figure 3: bootstrap coverage of a row-level CI, and sd-ratio vs theory
+# --------------------------------------------------------------------------
+def fig_bootstrap(author, public, outdir):
+    plt.rcParams.update(RC)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.8))
+
+    ax = axes[0]
+    for j, (study, marker, alpha, ls) in enumerate([(author, "o", 0.85, "-"),
+                                                     (public, "D", 0.5, "")]):
+        if not study:
+            continue
+        cs = _cells(study)
+        cs.sort(key=lambda c: c["coverage_iid"])
+        xs = list(range(1, len(cs) + 1))
+        ax.plot(xs, [c["coverage_iid"] for c in cs], marker=marker, ls=ls,
+                lw=0.9, ms=3.0, color=INK, alpha=alpha, mfc="none" if marker == "D" else INK)
+    ax.axhline(0.95, color="#8a1f1f", lw=1.0, ls="--")
+    ax.annotate("nominal 0.95", xy=(1, 0.95), xytext=(0, 2),
+                textcoords="offset points", fontsize=6.5, color="#8a1f1f")
+    ax.set_ylim(0, 1.0)
+    ax.set_xlabel("cell (sorted by coverage)")
+    ax.set_ylabel("coverage of row-level 95% CI")
+    ax.set_title("(a) A row-level interval covers too little")
+    ax.grid(axis="y", color=GRID, lw=0.4, alpha=0.6)
+
+    ax = axes[1]
+    for i, ds in enumerate(DS_ORDER):
+        cs = [c for c in _cells(author) if c["dataset"] == ds]
+        ax.scatter([c["theory_ratio"] for c in cs],
+                   [c["sd_ratio"] for c in cs], s=16, color=SHADE[i],
+                   alpha=0.85, linewidths=0)
+    ax.plot([0, 1.0], [0, 1.0], color=GRID, lw=0.9, ls="--")
+    ax.set_xlim(0, 1.0); ax.set_ylim(0, 1.0)
+    ax.set_xlabel("theory  1/sqrt(DEFF)")
+    ax.set_ylabel("observed  sd(iid)/sd(cluster)")
+    ax.set_title("(b) The formula reproduces on real data")
+    ax.grid(color=GRID, lw=0.4, alpha=0.5)
+    fig.tight_layout()
+    return _save(fig, "fig3_bootstrap", outdir)
+
+
+# --------------------------------------------------------------------------
+# Figure 4: where the exact paired test can reject at all
+# --------------------------------------------------------------------------
+def fig_resolvability(outdir):
+    plt.rcParams.update(RC)
+    fig, ax = plt.subplots(figsize=(3.6, 2.9))
+    alpha = 0.05
+    ns = list(range(3, 21))
+    by_m: Dict[int, int] = {m: min_pairs(alpha, m) for m in range(1, 13)}
+    # for each n, the largest m at which rejection is still possible
+    max_m = [max([m for m in range(1, 13) if by_m[m] <= n] or [0]) for n in ns]
+    ax.fill_between(ns, [m + 0.5 for m in max_m], 12.5,
+                    color="#f2dcdc", lw=0, step="mid")
+    ax.step([by_m[m] for m in range(1, 13)], list(range(1, 13)),
+            where="post", color="#8a1f1f", lw=1.3)
+    ax.plot([7], [7], marker="o", ms=5, color=INK, mfc=INK)
+    ax.annotate("ACL UWB/BLE,\nUCI-402  (7 units, 7 pairs)", xy=(7, 7),
+                xytext=(8.2, 9.6), fontsize=6.3,
+                arrowprops=dict(arrowstyle="-", lw=0.6, color=INK))
+    ax.plot([7], [4], marker="D", ms=4.2, mfc="none", mec=INK)
+    ax.annotate("public track (7, 4)", xy=(7, 4), xytext=(10.0, 4.6),
+                fontsize=6.3, arrowprops=dict(arrowstyle="-", lw=0.6, color=INK))
+    ax.set_xlim(3, 20); ax.set_ylim(0.5, 12.5)
+    ax.set_xlabel("independent units n")
+    ax.set_ylabel("baselines compared m  (Holm)")
+    ax.set_title("Exact paired Wilcoxon: can it reject at all?")
+    ax.text(3.4, 1.6, "no rejection possible,\nfor any effect size", fontsize=6.4,
+            color="#6b1616")
+    ax.text(11.0, 2.2, "resolvable", fontsize=6.4, color="#2c4a2f")
+    ax.grid(color=GRID, lw=0.4, alpha=0.5)
+    return _save(fig, "fig4_resolvability", outdir)
+
+
+# --------------------------------------------------------------------------
+# Figure 5: minimum detectable improvement against number of units
+# --------------------------------------------------------------------------
+def fig_mde(author, outdir):
+    plt.rcParams.update(RC)
+    fig, ax = plt.subplots(figsize=(3.7, 2.9))
+    ns = list(range(5, 121))
+    for i, ds in enumerate(DS_ORDER):
+        case = next(c for c in author["cases"] if c["dataset"] == ds)
+        pairs = case["pairs"]
+        sds = sorted(p["sd_diff_units"] for p in pairs if p.get("sd_diff_units"))
+        means = sorted(p["baseline_mean_units_rmse"] for p in pairs
+                       if p.get("baseline_mean_units_rmse"))
+        if not sds or not means:
+            continue
+        sd = sds[len(sds) // 2]
+        mu = means[len(means) // 2]
+        ys = [mde_paired(sd, n) / mu * 100.0 for n in ns]
+        ax.plot(ns, ys, color=SHADE[i], lw=1.2, label=DS_LABEL[ds])
+        obs = case["n_units"]
+        ax.plot([obs], [mde_paired(sd, obs) / mu * 100.0], marker="o", ms=3.4,
+                color=SHADE[i])
+    ax.set_yscale("log")
+    ax.set_yticks([2, 5, 10, 20, 50])
+    ax.set_yticklabels(["2", "5", "10", "20", "50"])
+    ax.minorticks_off()
+    ax.axhline(20.0, color="#777777", lw=0.8, ls=":")
+    ax.annotate("20% improvement", xy=(72, 20), xytext=(0, 3),
+                textcoords="offset points", fontsize=6.3, color="#555555")
+    ax.set_xlabel("independent units n")
+    ax.set_ylabel("min. detectable improvement (%)")
+    ax.set_title("What n buys you (paired t, 80% power)")
+    ax.legend(frameon=False, loc="upper right", handlelength=1.2)
+    ax.grid(color=GRID, lw=0.4, alpha=0.5)
+    return _save(fig, "fig5_mde", outdir)
+
+
+def main(outdir: str = OUTDIR) -> List[str]:
+    os.makedirs(outdir, exist_ok=True)
+    author = _load(DESIGN)
+    public = _load(DESIGN_PUBLIC)
+    gran = _load(GRAN)
+    paths: List[str] = []
+    if author:
+        paths += fig_design_effect(author, public, outdir)
+        paths += fig_mde(author, outdir)
+        paths += fig_bootstrap(author, public, outdir)
+    if gran:
+        paths += fig_granularity(gran, outdir)
+    paths += fig_resolvability(outdir)
+    for p in paths:
+        print("wrote", p)
+    return paths
+
+
+if __name__ == "__main__":
+    import sys
+
+    main(sys.argv[1] if len(sys.argv) > 1 else OUTDIR)

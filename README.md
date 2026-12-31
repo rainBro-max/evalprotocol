@@ -79,6 +79,12 @@ python -m evalprotocol.examples.design_effect_study --public
 # 95% intervals) and variance decomposition of ranging residuals and position errors (~70 s)
 python -m evalprotocol.examples.granularity_icc
 
+# Failure-mode attribution of every claimed improvement (author + public tracks, ~4 s)
+python -m evalprotocol.examples.claim_diagnosis
+
+# The five paper figures (~25 s, writes PDF + 300-dpi PNG to output/figures)
+python -m evalprotocol.examples.make_figures
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -139,6 +145,24 @@ p = 0.0156 with 7 units while Holm's threshold is 0.0073. The two defects are th
 distinct: pseudo-replication kills 4 claims, the resolution of a rank test at n = 7 kills 7.
 A protocol has to fix both; when an exact rank test is pre-specified, the only remedy is
 more independent units.
+
+### What the claims die of
+
+`diagnose.py` turns that ladder into a four-way attribution for every comparison --
+supported, pseudo-replicated, resolution-limited, unresolved -- and states the
+shortfall in units.  On the author track (28 pairs) the counts are 0 supported, 4
+pseudo-replicated (all ACL UWB, 6.5-28% improvements), 8 resolution-limited (seven
+ACL BLE pairs at 65-98% plus one UCI-402 pair at 9.2%) and 16 unresolved; the public
+track (16 pairs) gives 0 / 5 / 5 / 6.  The boundary is closed-form
+(`theory.min_pairs`): at alpha = 0.05 with m baselines the exact two-sided Wilcoxon
+test needs n >= floor(1 + log2(m/alpha)) + 1 independent units before rejection is
+possible at all.  At m = 7 that is n = 9; ACL UWB, ACL BLE and UCI-402 supply 7 and
+are short by 2 (resolvability ratio 0.46).  UJIIndoorLoc supplies 65 units, is
+resolvable, and simply has no claim that survives.  A design below the boundary has
+zero power at *every* effect size, so neither more rows nor a better algorithm can
+rescue it -- only additional independent units can.  This is the operational
+conclusion a benchmark designer can act on, and it is finer than "the test was not
+significant": it says which repair, if any, makes the claim testable.
 
 How many more is a planning question, and the design effect answers it (`power.py`). With
 the observed between-unit dispersion of the paired difference, the smallest improvement
@@ -225,6 +249,23 @@ paired-difference dispersion on the same benchmark is 1.21 m (18.6% of the mean)
 20% improvement would be detectable with about ten paired units. The gap is therefore
 not only comparability: most of the audited benchmarks also supply fewer independent
 units than any corrected test needs.
+
+## Figures
+
+Five vector figures (PDF + 300-dpi PNG) are produced by
+`python -m evalprotocol.examples.make_figures` into `output/figures`; a copy with
+full captions sits in `docs/figures/`.
+
+| file | content |
+|---|---|
+| `fig1_design_effect` | per-cell DEFF for both tracks; n_eff against test rows |
+| `fig2_granularity` | ICC ladder with cluster-bootstrap 95% intervals, six panels |
+| `fig3_bootstrap` | coverage of a row-level 95% CI; observed sd ratio against 1/sqrt(DEFF) |
+| `fig4_resolvability` | region of (n units, m baselines) where the exact paired test can reject at all |
+| `fig5_mde` | minimum detectable improvement against number of independent units |
+
+![Design effects](docs/figures/fig1_design_effect.png)
+![Granularity ladder](docs/figures/fig2_granularity.png)
 
 ## Public data sets
 

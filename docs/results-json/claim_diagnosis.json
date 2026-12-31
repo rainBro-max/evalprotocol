@@ -1,0 +1,766 @@
+{
+  "author": {
+    "track": "author",
+    "alpha": 0.05,
+    "n_cases": 4,
+    "n_pairs": 28,
+    "counts": {
+      "supported": 0,
+      "pseudo_replicated": 4,
+      "resolution_limited": 8,
+      "unresolved": 16
+    },
+    "cases": [
+      {
+        "dataset": "acl_uwb",
+        "n_units": 7,
+        "n_pairs": 7,
+        "alpha": 0.05,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 2,
+        "resolvability_fraction": 0.4571428571428572,
+        "p_min_attainable": 0.015625,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 4,
+          "resolution_limited": 0,
+          "unresolved": 3
+        },
+        "pairs": [
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 2.7455470815734307e-22,
+            "corrected_p": 0.2655640846322164,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "CENTROID",
+            "improvement_pct": 27.952031350042994,
+            "deff": 72.5655740894979
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 0.00036286698986803573,
+            "corrected_p": 0.6173801362746291,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "L1",
+            "improvement_pct": 10.408055519609162,
+            "deff": 48.816657956629626
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 0.02224709773428177,
+            "corrected_p": 0.7331227106568952,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "RAND",
+            "improvement_pct": 7.041848171427956,
+            "deff": 43.16865119683922
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 0.03788631061226577,
+            "corrected_p": 0.7603224498893701,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "LS",
+            "improvement_pct": 6.454524031803493,
+            "deff": 44.50168003519397
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.08895413653424915,
+            "corrected_p": 0.8137987444757531,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "CAUCHY",
+            "improvement_pct": 5.016166131526193,
+            "deff": 50.16167602072593
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.1991018278483055,
+            "corrected_p": 0.83213954067697,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "RANSAC",
+            "improvement_pct": -4.664559899953596,
+            "deff": 35.294935902420335
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.21305682912867915,
+            "corrected_p": 0.8606362025033133,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "ROBUST",
+            "improvement_pct": 3.7731387720423357,
+            "deff": 48.40127921234741
+          }
+        ]
+      },
+      {
+        "dataset": "acl_ble",
+        "n_units": 7,
+        "n_pairs": 7,
+        "alpha": 0.05,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 2,
+        "resolvability_fraction": 0.4571428571428572,
+        "p_min_attainable": 0.015625,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 7,
+          "unresolved": 0
+        },
+        "pairs": [
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 1.1130877370371183e-05,
+            "paired_t_p_holm": 0.002693868674043557,
+            "protocol_p_holm": 0.109375,
+            "baseline": "LS",
+            "improvement_pct": 76.88737296714365,
+            "deff": 588.0762728176193
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.00018888880802965912,
+            "paired_t_p_holm": 0.025594531932210906,
+            "protocol_p_holm": 0.109375,
+            "baseline": "ROBUST",
+            "improvement_pct": 73.98384318834538,
+            "deff": 589.7158569478787
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 1.2582445050690382e-05,
+            "paired_t_p_holm": 0.002693868674043557,
+            "protocol_p_holm": 0.109375,
+            "baseline": "RAND",
+            "improvement_pct": 76.85374884639322,
+            "deff": 585.155139685693
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.004937127622885306,
+            "paired_t_p_holm": 0.028929170776484006,
+            "protocol_p_holm": 0.109375,
+            "baseline": "WLS",
+            "improvement_pct": 64.66159611259013,
+            "deff": 579.5577255009003
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.0003412502378338368,
+            "paired_t_p_holm": 0.027413721950367988,
+            "protocol_p_holm": 0.109375,
+            "baseline": "L1",
+            "improvement_pct": 71.88854310839041,
+            "deff": 573.3506410914827
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.00047458203305163313,
+            "paired_t_p_holm": 0.027413721950367988,
+            "protocol_p_holm": 0.109375,
+            "baseline": "CAUCHY",
+            "improvement_pct": 67.98754190932421,
+            "deff": 570.0332003424818
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 4.2236831962828866e-47,
+            "corrected_p": 0.012325477531076056,
+            "paired_t_p_holm": 0.002693868674043557,
+            "protocol_p_holm": 0.109375,
+            "baseline": "RANSAC",
+            "improvement_pct": 97.60177597869587,
+            "deff": 25.25516670982847
+          }
+        ]
+      },
+      {
+        "dataset": "uji",
+        "n_units": 65,
+        "n_pairs": 7,
+        "alpha": 0.05,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 0,
+        "resolvability_fraction": 1.3176245766935395e+17,
+        "p_min_attainable": 5.421010862427522e-20,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 0,
+          "unresolved": 7
+        },
+        "pairs": [
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.20442119437160264,
+            "corrected_p": 0.7797444938556244,
+            "paired_t_p_holm": 0.8845286616492647,
+            "protocol_p_holm": 1.0,
+            "baseline": "KNN7",
+            "improvement_pct": 6.2791193847376485,
+            "deff": 20.51589211869065
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.2860035862674199,
+            "corrected_p": 0.8124151536473981,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "KNN5",
+            "improvement_pct": 5.2700809766419265,
+            "deff": 20.137365634107542
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.35396624955625405,
+            "corrected_p": 0.8359002351137679,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "WKNN",
+            "improvement_pct": 4.570039332627892,
+            "deff": 19.94940376013935
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.6030299978953767,
+            "corrected_p": 0.9060889553180744,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "KNN3",
+            "improvement_pct": 2.5564777841708595,
+            "deff": 19.359794901333103
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.8462653796673529,
+            "corrected_p": 0.9643646418461227,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 0.8669412209238949,
+            "baseline": "GKNN",
+            "improvement_pct": 0.955932631095943,
+            "deff": 18.763092099603057
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.8918572462705849,
+            "corrected_p": 0.9755584121049947,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "RIDGE",
+            "improvement_pct": 0.6513633563305478,
+            "deff": 19.618108657873428
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 1.0,
+            "corrected_p": 1.0,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "NN1",
+            "improvement_pct": 0.0,
+            "deff": 18.507823600459275
+          }
+        ]
+      },
+      {
+        "dataset": "uci402",
+        "n_units": 7,
+        "n_pairs": 7,
+        "alpha": 0.05,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 2,
+        "resolvability_fraction": 0.4571428571428572,
+        "p_min_attainable": 0.015625,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 1,
+          "unresolved": 6
+        },
+        "pairs": [
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.07513562603290545,
+            "corrected_p": 0.5622348985883443,
+            "paired_t_p_holm": 0.04082811894050533,
+            "protocol_p_holm": 0.109375,
+            "baseline": "NN1",
+            "improvement_pct": 9.23584401794481,
+            "deff": 8.992231287650899
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.1077305047337694,
+            "corrected_p": 0.6146121096139809,
+            "paired_t_p_holm": 0.0839143730458102,
+            "protocol_p_holm": 0.109375,
+            "baseline": "COS",
+            "improvement_pct": 8.07475889655768,
+            "deff": 9.756793690267676
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.352637948523381,
+            "corrected_p": 0.7760280767059661,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "RIDGE",
+            "improvement_pct": -5.010172283313182,
+            "deff": 10.257118834838789
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.5975013303332996,
+            "corrected_p": 0.8859445954790521,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "KNN7",
+            "improvement_pct": 2.5929909117730228,
+            "deff": 13.044676459154743
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.8109387083743208,
+            "corrected_p": 0.9468075129973692,
+            "paired_t_p_holm": 0.9823129920511757,
+            "protocol_p_holm": 1.0,
+            "baseline": "KNN3",
+            "improvement_pct": 1.2063785530522844,
+            "deff": 12.382094712558933
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.8802621091541687,
+            "corrected_p": 0.9670583929730517,
+            "paired_t_p_holm": 0.510488585173698,
+            "protocol_p_holm": 0.546875,
+            "baseline": "KNN5",
+            "improvement_pct": 0.7539580974461657,
+            "deff": 12.815053928855333
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.9604585318576399,
+            "corrected_p": 0.9892386726334561,
+            "paired_t_p_holm": 0.9823129920511757,
+            "protocol_p_holm": 1.0,
+            "baseline": "WKNN",
+            "improvement_pct": -0.2504714663859496,
+            "deff": 13.014718612355617
+          }
+        ]
+      }
+    ],
+    "by_dataset": {
+      "acl_uwb": {
+        "n_units": 7,
+        "n_pairs": 7,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 2,
+        "resolvability_fraction": 0.4571428571428572,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 4,
+          "resolution_limited": 0,
+          "unresolved": 3
+        }
+      },
+      "acl_ble": {
+        "n_units": 7,
+        "n_pairs": 7,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 2,
+        "resolvability_fraction": 0.4571428571428572,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 7,
+          "unresolved": 0
+        }
+      },
+      "uji": {
+        "n_units": 65,
+        "n_pairs": 7,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 0,
+        "resolvability_fraction": 1.3176245766935395e+17,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 0,
+          "unresolved": 7
+        }
+      },
+      "uci402": {
+        "n_units": 7,
+        "n_pairs": 7,
+        "min_units_for_resolution": 9,
+        "units_shortfall": 2,
+        "resolvability_fraction": 0.4571428571428572,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 1,
+          "unresolved": 6
+        }
+      }
+    }
+  },
+  "public": {
+    "track": "public",
+    "alpha": 0.05,
+    "n_cases": 4,
+    "n_pairs": 16,
+    "counts": {
+      "supported": 0,
+      "pseudo_replicated": 5,
+      "resolution_limited": 5,
+      "unresolved": 6
+    },
+    "cases": [
+      {
+        "dataset": "acl_uwb",
+        "n_units": 7,
+        "n_pairs": 4,
+        "alpha": 0.05,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 1,
+        "resolvability_fraction": 0.8,
+        "p_min_attainable": 0.015625,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 4,
+          "resolution_limited": 0,
+          "unresolved": 0
+        },
+        "pairs": [
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 2.3267142105716398e-05,
+            "corrected_p": 0.5032453584806655,
+            "paired_t_p_holm": 0.5068854206072343,
+            "protocol_p_holm": 0.625,
+            "baseline": "SK_LS",
+            "improvement_pct": 12.932629602135112,
+            "deff": 38.05783012878058
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 9.756915267137214e-05,
+            "corrected_p": 0.5641028247908828,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "SK_CAUCHY",
+            "improvement_pct": 11.322803149068292,
+            "deff": 43.646399561028865
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 0.00011863950861143296,
+            "corrected_p": 0.5690840129933592,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "SK_SOFTL1",
+            "improvement_pct": 11.204240839431757,
+            "deff": 43.70091966773353
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 0.0008890810867717274,
+            "corrected_p": 0.6199067611237646,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "SK_HUBER",
+            "improvement_pct": 9.76531602233369,
+            "deff": 43.00954302140052
+          }
+        ]
+      },
+      {
+        "dataset": "acl_ble",
+        "n_units": 7,
+        "n_pairs": 4,
+        "alpha": 0.05,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 1,
+        "resolvability_fraction": 0.8,
+        "p_min_attainable": 0.015625,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 1,
+          "resolution_limited": 3,
+          "unresolved": 0
+        },
+        "pairs": [
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.017256588235246895,
+            "paired_t_p_holm": 0.0023701139808763494,
+            "protocol_p_holm": 0.0625,
+            "baseline": "SK_LS",
+            "improvement_pct": 40.80774278979961,
+            "deff": 499.78596376732173
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.07245710335120596,
+            "paired_t_p_holm": 0.02036579951917225,
+            "protocol_p_holm": 0.0625,
+            "baseline": "SK_HUBER",
+            "improvement_pct": 35.176181727447215,
+            "deff": 489.69086510776737
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.0,
+            "corrected_p": 0.08811243431707412,
+            "paired_t_p_holm": 0.02036579951917225,
+            "protocol_p_holm": 0.0625,
+            "baseline": "SK_SOFTL1",
+            "improvement_pct": 33.87196810683615,
+            "deff": 489.8936879697556
+          },
+          {
+            "label": "pseudo_replicated",
+            "reason": "row-level significance removed once the design effect is paid",
+            "naive_p": 2.7643672497686794e-131,
+            "corrected_p": 0.2554483567415375,
+            "paired_t_p_holm": 0.15833036215478166,
+            "protocol_p_holm": 0.0625,
+            "baseline": "SK_CAUCHY",
+            "improvement_pct": 26.176207130159952,
+            "deff": 435.74448765836064
+          }
+        ]
+      },
+      {
+        "dataset": "uji",
+        "n_units": 65,
+        "n_pairs": 4,
+        "alpha": 0.05,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 0,
+        "resolvability_fraction": 2.305843009213694e+17,
+        "p_min_attainable": 5.421010862427522e-20,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 0,
+          "unresolved": 4
+        },
+        "pairs": [
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.2860035862674199,
+            "corrected_p": 0.8124151536473981,
+            "paired_t_p_holm": 0.6724101117651639,
+            "protocol_p_holm": 0.75,
+            "baseline": "SK_KNN5",
+            "improvement_pct": 5.2700809766419265,
+            "deff": 20.137365634107542
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.3539670279155739,
+            "corrected_p": 0.8359004874006571,
+            "paired_t_p_holm": 0.6724101117651639,
+            "protocol_p_holm": 0.4021117459693281,
+            "baseline": "SK_WKNN",
+            "improvement_pct": 4.570031893482632,
+            "deff": 19.949401462211256
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.8927560754104928,
+            "corrected_p": 0.9757623968301481,
+            "paired_t_p_holm": 0.758547995687233,
+            "protocol_p_holm": 1.0,
+            "baseline": "SK_RIDGE",
+            "improvement_pct": 0.6459151735533827,
+            "deff": 19.61755991307771
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 1.0,
+            "corrected_p": 1.0,
+            "paired_t_p_holm": 1.0,
+            "protocol_p_holm": 1.0,
+            "baseline": "SK_NN1",
+            "improvement_pct": 0.0,
+            "deff": 18.507823600459275
+          }
+        ]
+      },
+      {
+        "dataset": "uci402",
+        "n_units": 7,
+        "n_pairs": 4,
+        "alpha": 0.05,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 1,
+        "resolvability_fraction": 0.8,
+        "p_min_attainable": 0.015625,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 2,
+          "unresolved": 2
+        },
+        "pairs": [
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.06820984604277476,
+            "corrected_p": 0.5534997522501028,
+            "paired_t_p_holm": 0.023058465202041006,
+            "protocol_p_holm": 0.0625,
+            "baseline": "SK_NN1",
+            "improvement_pct": 9.462648951211241,
+            "deff": 9.028432735249636
+          },
+          {
+            "label": "resolution_limited",
+            "reason": "unit-level evidence survives but the exact rank gate cannot resolve it at this number of units",
+            "naive_p": 0.09801849352894537,
+            "corrected_p": 0.605294785293453,
+            "paired_t_p_holm": 0.03783116223967762,
+            "protocol_p_holm": 0.0625,
+            "baseline": "SK_COS",
+            "improvement_pct": 8.304465193590719,
+            "deff": 9.795194261027317
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.35602188939274404,
+            "corrected_p": 0.7772547268759518,
+            "paired_t_p_holm": 0.9726508396201446,
+            "protocol_p_holm": 1.0,
+            "baseline": "SK_RIDGE",
+            "improvement_pct": -4.99373958533734,
+            "deff": 10.228897103140183
+          },
+          {
+            "label": "unresolved",
+            "reason": "no rung reaches significance",
+            "naive_p": 0.8412893233391793,
+            "corrected_p": 0.9562844307769202,
+            "paired_t_p_holm": 0.24457237637755488,
+            "protocol_p_holm": 0.21875,
+            "baseline": "SK_KNN5",
+            "improvement_pct": 1.0019578906147004,
+            "deff": 12.852659158570868
+          }
+        ]
+      }
+    ],
+    "by_dataset": {
+      "acl_uwb": {
+        "n_units": 7,
+        "n_pairs": 4,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 1,
+        "resolvability_fraction": 0.8,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 4,
+          "resolution_limited": 0,
+          "unresolved": 0
+        }
+      },
+      "acl_ble": {
+        "n_units": 7,
+        "n_pairs": 4,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 1,
+        "resolvability_fraction": 0.8,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 1,
+          "resolution_limited": 3,
+          "unresolved": 0
+        }
+      },
+      "uji": {
+        "n_units": 65,
+        "n_pairs": 4,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 0,
+        "resolvability_fraction": 2.305843009213694e+17,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 0,
+          "unresolved": 4
+        }
+      },
+      "uci402": {
+        "n_units": 7,
+        "n_pairs": 4,
+        "min_units_for_resolution": 8,
+        "units_shortfall": 1,
+        "resolvability_fraction": 0.8,
+        "counts": {
+          "supported": 0,
+          "pseudo_replicated": 0,
+          "resolution_limited": 2,
+          "unresolved": 2
+        }
+      }
+    }
+  }
+}

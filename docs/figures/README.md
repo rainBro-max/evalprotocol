@@ -44,3 +44,15 @@ independent unit means, as a percentage of the baseline mean, using the median
 between-unit standard deviation of the paired difference per data set (log y). Dots
 mark the number of units each benchmark actually supplies (7 for ACL UWB, ACL BLE and
 UCI-402; 65 for UJIIndoorLoc).
+
+**Fig. 6.** (a) Rows needed to reach n_eff = 20 as a function of the number of
+independent positions G, at three intra-class correlations: N = G r with
+r = T (1 - rho) / (G - T rho), finite only above G = T rho, and minimal (20 rows) at
+G = 20, one row per position; below the wall g = T rho the target is unreachable at any
+number of rows. (b) Positive control on UJIIndoorLoc: a 60 m offset predictor is 92.1%
+worse than the best learner. Exact Wilcoxon p (circles), Holm-adjusted p with m = 8
+(squares) and the row-level Welch p (triangles, clipped at 1e-16) against the number k
+of independent units kept. Dotted and dashed lines are the Holm threshold alpha/m and
+alpha; the dash-dot line is the closed-form boundary k = 9. The verdict is
+unresolved at k = 5, resolution-limited at 6-8 and supported from 9 up, while the
+row-level test calls every rung significant.

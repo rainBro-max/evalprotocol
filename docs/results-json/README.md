@@ -1,0 +1,20 @@
+# Committed result files
+
+These JSON files are copies of what the scripts write to `output/` (which is
+not tracked).  They are here so that every number quoted in the paper and the
+README can be checked without re-running the pipeline; each one is regenerated
+by the command in the second column.
+
+| file | produced by | what it holds |
+|---|---|---|
+| `design_effect.json` | `python -m evalprotocol.examples.design_effect_study` | author track: per-cell ICC, DEFF, n_eff, bootstrap check; per-pair tests, MDE, units needed (4 data sets, 8 algorithms, 28 pairs) |
+| `design_effect_public.json` | `python -m evalprotocol.examples.design_effect_study --public` | reference-implementation track (scipy / scikit-learn), 20 cells, 16 pairs, pinned library versions |
+| `claim_diagnosis.json` | `python -m evalprotocol.examples.claim_diagnosis` | four-way attribution per pair (supported / pseudo-replicated / resolution-limited / unresolved) for both tracks |
+| `granularity_icc.json` | `python -m evalprotocol.examples.granularity_icc` | granularity ladder with cluster-bootstrap intervals, nested variance shares, row-by-anchor decomposition |
+| `filter_effect.json` | `python -m evalprotocol.examples.filter_effect` | negative control: drop the worst-residual anchor and re-solve; ICC does not move |
+| `design_equation.json` | `python -m evalprotocol.examples.design_equation` | attainable p-values and realised level, ceiling `G/rho`, rows frontier, design targets for the four data sets |
+| `positive_case.json` | `python -m evalprotocol.examples.positive_case` | positive control: 92% effect on UJIIndoorLoc, supported at 65 units, unresolvable at 8 |
+| `audit.json` | `python -m evalprotocol.examples.published_audit` | audit of eight open-access UJIIndoorLoc papers (reporting, cross-paper dispersion, reversals, noise floor) |
+
+Timestamps and paths are not stored in these files, so a re-run on the same
+data reproduces them byte-for-byte apart from floating-point formatting.

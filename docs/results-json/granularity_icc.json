@@ -1,0 +1,545 @@
+{
+  "ranging_residual": {
+    "uwb": {
+      "technology": "uwb",
+      "n_rows": 2210,
+      "n_rows_balanced": 1222,
+      "n_anchors": 8,
+      "n_positions": 19,
+      "n_measurement_pairs": 16676,
+      "two_way": {
+        "n_rows": 1222,
+        "n_anchors": 8,
+        "ss_total": 11108.832107620527,
+        "ss_row": 1719.0772856261378,
+        "ss_anchor": 268.1448274819214,
+        "ss_resid": 9121.609994512468,
+        "ms_row": 1.4079257048535117,
+        "ms_anchor": 38.306403925988775,
+        "ms_resid": 1.0672294365873953,
+        "var_row": 0.04258703353326454,
+        "var_anchor": 0.030473956210639426,
+        "var_resid": 1.0672294365873953,
+        "share_row": 0.03734753230392494,
+        "share_anchor": 0.02672473214449802,
+        "share_resid": 0.9359277355515769
+      },
+      "anchor_bias": [
+        {
+          "anchor": "0189",
+          "n": 1222,
+          "mean_residual_m": 0.5578871593870625,
+          "sd_residual_m": 0.42138790336578547,
+          "mean_abs_residual_m": 0.5624963677819163
+        },
+        {
+          "anchor": "0192",
+          "n": 1222,
+          "mean_residual_m": 0.9557500006432219,
+          "sd_residual_m": 2.4565225239953357,
+          "mean_abs_residual_m": 1.0149959439110943
+        },
+        {
+          "anchor": "0195",
+          "n": 1222,
+          "mean_residual_m": 0.4037277874324303,
+          "sd_residual_m": 0.33602425797963137,
+          "mean_abs_residual_m": 0.41676418161759865
+        },
+        {
+          "anchor": "0197",
+          "n": 1222,
+          "mean_residual_m": 0.3798620032750519,
+          "sd_residual_m": 0.40407145441584347,
+          "mean_abs_residual_m": 0.4091107659352218
+        },
+        {
+          "anchor": "0198",
+          "n": 1222,
+          "mean_residual_m": 0.6087137488340609,
+          "sd_residual_m": 0.4947696106097393,
+          "mean_abs_residual_m": 0.6317775967496592
+        },
+        {
+          "anchor": "019A",
+          "n": 1222,
+          "mean_residual_m": 0.565887147962019,
+          "sd_residual_m": 0.5085581375099701,
+          "mean_abs_residual_m": 0.5853811906053976
+        },
+        {
+          "anchor": "019B",
+          "n": 1222,
+          "mean_residual_m": 0.6183463651348684,
+          "sd_residual_m": 1.31273649369569,
+          "mean_abs_residual_m": 0.6365633259997575
+        },
+        {
+          "anchor": "01AB",
+          "n": 1222,
+          "mean_residual_m": 0.5145113711604012,
+          "sd_residual_m": 0.40443737964038096,
+          "mean_abs_residual_m": 0.5269898770482577
+        }
+      ],
+      "granularity": [
+        {
+          "unit": "anchor",
+          "n_clusters": 8,
+          "n_rows": 16676,
+          "icc": 0.022275120946154248,
+          "deff": 47.37401770600899,
+          "n_eff": 352.0072986734412,
+          "se_inflation": 6.882878591549396,
+          "icc_lo": 0.006135618201773274,
+          "icc_hi": 0.03958037560435546,
+          "deff_lo": 13.691216345363973,
+          "deff_hi": 86.6282211696863
+        },
+        {
+          "unit": "measurement_position",
+          "n_clusters": 19,
+          "n_rows": 16676,
+          "icc": 0.06628362448342882,
+          "deff": 58.9658828660189,
+          "n_eff": 282.80760313367773,
+          "se_inflation": 7.678924590463101,
+          "icc_lo": 0.02148214711984774,
+          "icc_hi": 0.18507855351844044,
+          "deff_lo": 19.3796902327573,
+          "deff_hi": 163.80397386504822
+        },
+        {
+          "unit": "position_x_anchor",
+          "n_clusters": 152,
+          "n_rows": 16676,
+          "icc": 0.20021497937567037,
+          "deff": 22.753830170820322,
+          "n_eff": 732.88760067241,
+          "se_inflation": 4.770097501185937,
+          "icc_lo": 0.13789640199232128,
+          "icc_hi": 0.4810000677445227,
+          "deff_lo": 16.182411167004947,
+          "deff_hi": 54.20811263965991
+        },
+        {
+          "unit": "spatial_cell_0.5m",
+          "n_clusters": 18,
+          "n_rows": 16676,
+          "icc": 0.060905496075040165,
+          "deff": 57.01486715293965,
+          "n_eff": 292.48511542204295,
+          "se_inflation": 7.5508189723327135,
+          "icc_lo": 0.023298595190274114,
+          "icc_hi": 0.1481157679161792,
+          "deff_lo": 20.641102303178222,
+          "deff_hi": 151.5668573919517
+        },
+        {
+          "unit": "position_0.1m",
+          "n_clusters": 19,
+          "n_rows": 16676,
+          "icc": 0.06628362448342882,
+          "deff": 58.9658828660189,
+          "n_eff": 282.80760313367773,
+          "se_inflation": 7.678924590463101,
+          "icc_lo": 0.024691517581537318,
+          "icc_hi": 0.2020326626825829,
+          "deff_lo": 21.559291876790663,
+          "deff_hi": 178.85608359108556
+        }
+      ]
+    },
+    "ble": {
+      "technology": "ble",
+      "n_rows": 11166,
+      "n_rows_balanced": 11099,
+      "n_anchors": 5,
+      "n_positions": 19,
+      "n_measurement_pairs": 55761,
+      "two_way": {
+        "n_rows": 11099,
+        "n_anchors": 5,
+        "ss_total": 1148446.9843957708,
+        "ss_row": 246762.37268257013,
+        "ss_anchor": 192150.85649199566,
+        "ss_resid": 709533.7552212051,
+        "ms_row": 22.234850665216268,
+        "ms_anchor": 48037.714122998914,
+        "ms_resid": 15.983369868922443,
+        "var_row": 1.250296159258765,
+        "var_anchor": 4.3266718400873945,
+        "var_resid": 15.983369868922443,
+        "share_row": 0.05799056428975941,
+        "share_anchor": 0.20067736723435894,
+        "share_resid": 0.7413320684758815
+      },
+      "anchor_bias": [
+        {
+          "anchor": "100",
+          "n": 11099,
+          "mean_residual_m": 6.295549708030168,
+          "sd_residual_m": 3.963825498264112,
+          "mean_abs_residual_m": 6.295549708030168
+        },
+        {
+          "anchor": "101",
+          "n": 11099,
+          "mean_residual_m": 7.506518936552075,
+          "sd_residual_m": 6.505702922483238,
+          "mean_abs_residual_m": 7.515762247164348
+        },
+        {
+          "anchor": "102",
+          "n": 11099,
+          "mean_residual_m": 3.528457159278786,
+          "sd_residual_m": 3.9092608264096516,
+          "mean_abs_residual_m": 3.5292178251000865
+        },
+        {
+          "anchor": "103",
+          "n": 11099,
+          "mean_residual_m": 3.465887887137498,
+          "sd_residual_m": 2.964289583578747,
+          "mean_abs_residual_m": 3.4993059990946573
+        },
+        {
+          "anchor": "105",
+          "n": 11099,
+          "mean_residual_m": 2.70135648504695,
+          "sd_residual_m": 2.0156671601223812,
+          "mean_abs_residual_m": 2.7187599928182045
+        }
+      ],
+      "granularity": [
+        {
+          "unit": "anchor",
+          "n_clusters": 5,
+          "n_rows": 55761,
+          "icc": 0.19938961400917632,
+          "deff": 2224.4331608697325,
+          "n_eff": 25.067509773230483,
+          "se_inflation": 47.16389679479138,
+          "icc_lo": 0.01072495543594521,
+          "icc_hi": 0.2607376992230322,
+          "deff_lo": 120.52317299857908,
+          "deff_hi": 2908.7467399113557
+        },
+        {
+          "unit": "measurement_position",
+          "n_clusters": 19,
+          "n_rows": 55761,
+          "icc": 0.1927609418540258,
+          "deff": 562.4323713787954,
+          "n_eff": 99.14258644697611,
+          "se_inflation": 23.715656671886517,
+          "icc_lo": 0.09512677185374765,
+          "icc_hi": 0.2880998508843401,
+          "deff_lo": 292.6465845557006,
+          "deff_hi": 835.4225893870343
+        },
+        {
+          "unit": "position_x_anchor",
+          "n_clusters": 95,
+          "n_rows": 55761,
+          "icc": 0.864389063734166,
+          "deff": 506.7935171372445,
+          "n_eff": 110.02705858389935,
+          "se_inflation": 22.51207491852416,
+          "icc_lo": 0.8003219286685966,
+          "icc_hi": 0.9016323941943517,
+          "deff_lo": 458.427516466841,
+          "deff_hi": 548.2348834671636
+        },
+        {
+          "unit": "spatial_cell_0.5m",
+          "n_clusters": 18,
+          "n_rows": 55761,
+          "icc": 0.18205891953587144,
+          "deff": 557.647552872103,
+          "n_eff": 99.99326584113754,
+          "se_inflation": 23.614562305325563,
+          "icc_lo": 0.08909205814883035,
+          "icc_hi": 0.2811571758960914,
+          "deff_lo": 284.6952667388658,
+          "deff_hi": 850.035150244501
+        },
+        {
+          "unit": "position_0.1m",
+          "n_clusters": 19,
+          "n_rows": 55761,
+          "icc": 0.1927609418540258,
+          "deff": 562.4323713787954,
+          "n_eff": 99.14258644697611,
+          "se_inflation": 23.715656671886517,
+          "icc_lo": 0.10219636347972556,
+          "icc_hi": 0.26945771938998264,
+          "deff_lo": 307.3707092846554,
+          "deff_hi": 784.4937432303096
+        }
+      ]
+    }
+  },
+  "position_error": {
+    "acl_uwb": {
+      "dataset": "acl_uwb",
+      "solver": "scipy.optimize.least_squares(loss='linear')",
+      "n_rows": 1222,
+      "mean_abs_error_m": 0.8275473625117996,
+      "granularity": [
+        {
+          "unit": "measurement_position",
+          "n_clusters": 19,
+          "n_rows": 1222,
+          "icc": 0.47230189388187666,
+          "deff": 30.354391530595326,
+          "n_eff": 40.25776628624891,
+          "se_inflation": 5.509481965720128,
+          "icc_lo": 0.24607649932733053,
+          "icc_hi": 0.7059577551115699,
+          "deff_lo": 13.87080691916955,
+          "deff_hi": 50.969790932988374
+        },
+        {
+          "unit": "block10_within_position",
+          "n_clusters": 207,
+          "n_rows": 1222,
+          "icc": 0.5757103749424908,
+          "deff": 3.8188886921949368,
+          "n_eff": 319.98837842473114,
+          "se_inflation": 1.9541977106206365,
+          "icc_lo": 0.4247682318768637,
+          "icc_hi": 0.7319506529875333,
+          "deff_lo": 3.0190744143460897,
+          "deff_hi": 4.649735260975597
+        }
+      ],
+      "nested": {
+        "n": 1222,
+        "ss_total": 500.9839509779594,
+        "levels": [
+          {
+            "level": "measurement_position",
+            "n_clusters": 19,
+            "ss": 231.73650887416213,
+            "share": 0.4625627396282746,
+            "cum_share": 0.4625627396282746
+          },
+          {
+            "level": "block10_within_position",
+            "n_clusters": 207,
+            "ss": 323.75340415900035,
+            "share": 0.183672341409768,
+            "cum_share": 0.6462350810380426
+          }
+        ],
+        "residual_share": 0.3537649189619574
+      }
+    },
+    "acl_ble": {
+      "dataset": "acl_ble",
+      "solver": "scipy.optimize.least_squares(loss='linear')",
+      "n_rows": 11099,
+      "mean_abs_error_m": 6.638960750080865,
+      "granularity": [
+        {
+          "unit": "measurement_position",
+          "n_clusters": 19,
+          "n_rows": 11099,
+          "icc": 0.851033949946018,
+          "deff": 493.6141662044183,
+          "n_eff": 22.485173157294717,
+          "se_inflation": 22.217429333845494,
+          "icc_lo": 0.7572806686618071,
+          "icc_hi": 0.8979238364848615,
+          "deff_lo": 391.80756620876946,
+          "deff_hi": 566.7733787739763
+        },
+        {
+          "unit": "block10_within_position",
+          "n_clusters": 1127,
+          "n_rows": 11099,
+          "icc": 0.9322896067061323,
+          "deff": 9.249087923254681,
+          "n_eff": 1200.0102163689185,
+          "se_inflation": 3.0412313169594123,
+          "icc_lo": 0.9218319613751202,
+          "icc_hi": 0.9412980146109485,
+          "deff_lo": 9.147749007394644,
+          "deff_hi": 9.339487914456512
+        }
+      ],
+      "nested": {
+        "n": 11099,
+        "ss_total": 75030.4035228699,
+        "levels": [
+          {
+            "level": "measurement_position",
+            "n_clusters": 19,
+            "ss": 63275.8775595995,
+            "share": 0.8433364954556385,
+            "cum_share": 0.8433364954556385
+          },
+          {
+            "level": "block10_within_position",
+            "n_clusters": 1127,
+            "ss": 70462.09072389439,
+            "share": 0.09577734927287801,
+            "cum_share": 0.9391138447285166
+          }
+        ],
+        "residual_share": 0.060886155271483444
+      }
+    },
+    "uji": {
+      "dataset": "uji",
+      "solver": "k-nearest-neighbour regression (k=5)",
+      "n_rows": 5062,
+      "mean_abs_error_m": 11.721055130936039,
+      "granularity": [
+        {
+          "unit": "building",
+          "n_clusters": 3,
+          "n_rows": 5062,
+          "icc": 0.1661713165500334,
+          "deff": 233.95856251267503,
+          "n_eff": 21.636310061213337,
+          "se_inflation": 15.295704054167466,
+          "icc_lo": 0.0,
+          "icc_hi": 0.5572431133284113,
+          "deff_lo": 1.0,
+          "deff_hi": 347.1186475315938
+        },
+        {
+          "unit": "floor",
+          "n_clusters": 13,
+          "n_rows": 5062,
+          "icc": 0.14886475835656668,
+          "deff": 56.41645513478011,
+          "n_eff": 89.72559491564606,
+          "se_inflation": 7.511088811535922,
+          "icc_lo": 0.062103012696636206,
+          "icc_hi": 0.3218816443253067,
+          "deff_lo": 28.228231693668114,
+          "deff_hi": 89.5275887148668
+        },
+        {
+          "unit": "space",
+          "n_clusters": 193,
+          "n_rows": 5062,
+          "icc": 0.7969846053001295,
+          "deff": 21.06074403657962,
+          "n_eff": 240.35238219542487,
+          "se_inflation": 4.589198626838853,
+          "icc_lo": 0.6888717905282356,
+          "icc_hi": 0.8910775453220016,
+          "deff_lo": 17.999066328362364,
+          "deff_hi": 23.726513610080797
+        },
+        {
+          "unit": "position_0.1m",
+          "n_clusters": 679,
+          "n_rows": 5062,
+          "icc": 0.9695655218436645,
+          "deff": 7.222342387921261,
+          "n_eff": 700.8806462105362,
+          "se_inflation": 2.687441606420735,
+          "icc_lo": 0.9319801105360834,
+          "icc_hi": 0.9947084468086871,
+          "deff_lo": 6.158566321528111,
+          "deff_hi": 8.140870080783282
+        }
+      ],
+      "nested": {
+        "n": 5062,
+        "ss_total": 1420158.0025586379,
+        "levels": [
+          {
+            "level": "building",
+            "n_clusters": 3,
+            "ss": 141801.08556007192,
+            "share": 0.09984880929065286,
+            "cum_share": 0.09984880929065286
+          },
+          {
+            "level": "floor",
+            "n_clusters": 13,
+            "ss": 193279.0616651242,
+            "share": 0.03624806254818592,
+            "cum_share": 0.13609687183883876
+          },
+          {
+            "level": "space",
+            "n_clusters": 193,
+            "ss": 1141191.3563626036,
+            "share": 0.6674696005582944,
+            "cum_share": 0.8035664723971333
+          },
+          {
+            "level": "position_within_space",
+            "n_clusters": 725,
+            "ss": 1419654.824374828,
+            "share": 0.19607921619321844,
+            "cum_share": 0.9996456885903517
+          }
+        ],
+        "residual_share": 0.0003543114096482558
+      }
+    },
+    "uci402": {
+      "dataset": "uci402",
+      "solver": "k-nearest-neighbour regression (k=5)",
+      "n_rows": 614,
+      "mean_abs_error_m": 4.292849843620952,
+      "granularity": [
+        {
+          "unit": "zone",
+          "n_clusters": 21,
+          "n_rows": 614,
+          "icc": 0.3878547580239081,
+          "deff": 11.670869822264612,
+          "n_eff": 52.6096177363462,
+          "se_inflation": 3.4162654788913307,
+          "icc_lo": 0.24146910704746405,
+          "icc_hi": 0.4645566228056694,
+          "deff_lo": 6.675289234569942,
+          "deff_hi": 14.08557894851431
+        },
+        {
+          "unit": "position_0.1m",
+          "n_clusters": 471,
+          "n_rows": 614,
+          "icc": 0.031878905630442794,
+          "deff": 1.009665523345489,
+          "n_eff": 608.1221808639498,
+          "se_inflation": 1.0048211399774036,
+          "icc_lo": 0.0,
+          "icc_hi": 0.28238082897285677,
+          "deff_lo": 1.0,
+          "deff_hi": 1.0884569043433716
+        }
+      ],
+      "nested": {
+        "n": 614,
+        "ss_total": 4719.544295155872,
+        "levels": [
+          {
+            "level": "zone",
+            "n_clusters": 21,
+            "ss": 1847.0618343684648,
+            "share": 0.3913644451360027,
+            "cum_share": 0.3913644451360027
+          },
+          {
+            "level": "position_within_zone",
+            "n_clusters": 614,
+            "ss": 4719.544295155872,
+            "share": 0.6086355548639973,
+            "cum_share": 1.0
+          }
+        ],
+        "residual_share": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "floor": {
+    "alpha": 0.05,
+    "rows": [
+      {
+        "n": 4,
+        "p_min": 0.125,
+        "level_m1": 0.0,
+        "level_m7": 0.0,
+        "level_m12": 0.0
+      },
+      {
+        "n": 5,
+        "p_min": 0.0625,
+        "level_m1": 0.0,
+        "level_m7": 0.0,
+        "level_m12": 0.0
+      },
+      {
+        "n": 6,
+        "p_min": 0.03125,
+        "level_m1": 0.03125,
+        "level_m7": 0.0,
+        "level_m12": 0.0
+      },
+      {
+        "n": 7,
+        "p_min": 0.015625,
+        "level_m1": 0.046875,
+        "level_m7": 0.0,
+        "level_m12": 0.0
+      },
+      {
+        "n": 8,
+        "p_min": 0.0078125,
+        "level_m1": 0.0390625,
+        "level_m7": 0.0,
+        "level_m12": 0.0
+      },
+      {
+        "n": 9,
+        "p_min": 0.00390625,
+        "level_m1": 0.0390625,
+        "level_m7": 0.00390625,
+        "level_m12": 0.00390625
+      },
+      {
+        "n": 10,
+        "p_min": 0.001953125,
+        "level_m1": 0.048828125,
+        "level_m7": 0.005859375,
+        "level_m12": 0.00390625
+      },
+      {
+        "n": 11,
+        "p_min": 0.0009765625,
+        "level_m1": 0.0419921875,
+        "level_m7": 0.0068359375,
+        "level_m12": 0.0029296875
+      },
+      {
+        "n": 12,
+        "p_min": 0.00048828125,
+        "level_m1": 0.04248046875,
+        "level_m7": 0.0068359375,
+        "level_m12": 0.00341796875
+      },
+      {
+        "n": 13,
+        "p_min": 0.000244140625,
+        "level_m1": 0.0478515625,
+        "level_m7": 0.006103515625,
+        "level_m12": 0.00341796875
+      },
+      {
+        "n": 14,
+        "p_min": 0.0001220703125,
+        "level_m1": 0.0494384765625,
+        "level_m7": 0.0067138671875,
+        "level_m12": 0.0040283203125
+      }
+    ],
+    "level_is_zero_exactly_below_min_pairs": true,
+    "attainable_p_n7": [
+      0.015625,
+      0.03125,
+      0.046875,
+      0.078125,
+      0.109375,
+      0.15625,
+      0.21875,
+      0.296875,
+      0.375,
+      0.46875,
+      0.578125,
+      0.6875,
+      0.8125,
+      0.9375,
+      1.0
+    ],
+    "examples": {
+      "n7_m7": {
+        "p_min": 0.015625,
+        "holm_threshold": 0.0071428571428571435,
+        "effective_level": 0.0,
+        "min_pairs": 9
+      },
+      "n9_m7": {
+        "p_min": 0.00390625,
+        "holm_threshold": 0.0071428571428571435,
+        "effective_level": 0.00390625
+      },
+      "n7_m1": {
+        "p_min": 0.015625,
+        "threshold": 0.05,
+        "effective_level": 0.046875
+      }
+    }
+  },
+  "ceiling": {
+    "never_exceeds_ceiling": true,
+    "rows_formula_is_minimal": true,
+    "frontier_example": {
+      "target": 8.0,
+      "rho": 0.6,
+      "ceiling_at_G5": 8.333333333333334,
+      "points": [
+        {
+          "n_positions": 5,
+          "rows": 80,
+          "reachable": true,
+          "rows_per_position": 16.0
+        },
+        {
+          "n_positions": 6,
+          "rows": 16,
+          "reachable": true,
+          "rows_per_position": 2.667
+        },
+        {
+          "n_positions": 7,
+          "rows": 11,
+          "reachable": true,
+          "rows_per_position": 1.571
+        },
+        {
+          "n_positions": 8,
+          "rows": 8,
+          "reachable": true,
+          "rows_per_position": 1.0
+        },
+        {
+          "n_positions": 10,
+          "rows": 10,
+          "reachable": true,
+          "rows_per_position": 1.0
+        },
+        {
+          "n_positions": 14,
+          "rows": 14,
+          "reachable": true,
+          "rows_per_position": 1.0
+        }
+      ]
+    }
+  },
+  "application": {
+    "datasets": {
+      "acl_uwb": {
+        "n_positions": 7,
+        "n_rows_test": 616,
+        "rows_per_position": 88.0,
+        "icc": 0.5564907919585591,
+        "deff": 47.602189118577236,
+        "n_eff": 12.94058133472689,
+        "n_eff_balanced": 12.46592640869214,
+        "ceiling": 12.578824485781029,
+        "ceiling_utilisation": 0.991024751381458,
+        "ceiling_utilisation_reported": 1.0287591936237592,
+        "n_floor_at_m": 9,
+        "above_floor": false,
+        "median_sd_diff": 0.4063094207822467,
+        "median_baseline_mean": 1.200037136308673,
+        "targets": {
+          "10pct": {
+            "n_floor": 9,
+            "n_power": 92,
+            "units": 92,
+            "bound_by": "power",
+            "rows": 92,
+            "median_units_needed": 104,
+            "min_units_needed": 79,
+            "max_units_needed": 416,
+            "shortfall_vs_positions": 85
+          },
+          "20pct": {
+            "n_floor": 9,
+            "n_power": 25,
+            "units": 25,
+            "bound_by": "power",
+            "rows": 25,
+            "median_units_needed": 28,
+            "min_units_needed": 22,
+            "max_units_needed": 106,
+            "shortfall_vs_positions": 18
+          },
+          "30pct": {
+            "n_floor": 9,
+            "n_power": 13,
+            "units": 13,
+            "bound_by": "power",
+            "rows": 13,
+            "median_units_needed": 14,
+            "min_units_needed": 11,
+            "max_units_needed": 48,
+            "shortfall_vs_positions": 6
+          }
+        }
+      },
+      "acl_ble": {
+        "n_positions": 7,
+        "n_rows_test": 4289,
+        "rows_per_position": 612.71,
+        "icc": 1.0,
+        "deff": 607.106007616383,
+        "n_eff": 7.064664072160072,
+        "n_eff_balanced": 7.000000000000001,
+        "ceiling": 7.0,
+        "ceiling_utilisation": 1.0000000000000002,
+        "ceiling_utilisation_reported": 1.009237724594296,
+        "n_floor_at_m": 9,
+        "above_floor": false,
+        "median_sd_diff": 3.040032672880149,
+        "median_baseline_mean": 7.057685900007505,
+        "targets": {
+          "10pct": {
+            "n_floor": 9,
+            "n_power": 148,
+            "units": 148,
+            "bound_by": "power",
+            "rows": 148,
+            "median_units_needed": 176,
+            "min_units_needed": 66,
+            "max_units_needed": 270,
+            "shortfall_vs_positions": 141
+          },
+          "20pct": {
+            "n_floor": 9,
+            "n_power": 39,
+            "units": 39,
+            "bound_by": "power",
+            "rows": 39,
+            "median_units_needed": 46,
+            "min_units_needed": 18,
+            "max_units_needed": 69,
+            "shortfall_vs_positions": 32
+          },
+          "30pct": {
+            "n_floor": 9,
+            "n_power": 19,
+            "units": 19,
+            "bound_by": "power",
+            "rows": 19,
+            "median_units_needed": 22,
+            "min_units_needed": 10,
+            "max_units_needed": 32,
+            "shortfall_vs_positions": 12
+          }
+        }
+      },
+      "uji": {
+        "n_positions": 65,
+        "n_rows_test": 1598,
+        "rows_per_position": 24.58,
+        "icc": 0.7452678666854815,
+        "deff": 18.522510257133025,
+        "n_eff": 86.2734034327021,
+        "n_eff_balanced": 86.0210145619468,
+        "ceiling": 87.21696306199573,
+        "ceiling_utilisation": 0.9862876617338897,
+        "ceiling_utilisation_reported": 0.9891814665843968,
+        "n_floor_at_m": 9,
+        "above_floor": true,
+        "median_sd_diff": 1.0482960015063185,
+        "median_baseline_mean": 6.659597725412341,
+        "targets": {
+          "10pct": {
+            "n_floor": 9,
+            "n_power": 22,
+            "units": 22,
+            "bound_by": "power",
+            "rows": 22,
+            "median_units_needed": 25.5,
+            "min_units_needed": 7,
+            "max_units_needed": 44,
+            "shortfall_vs_positions": 0
+          },
+          "20pct": {
+            "n_floor": 9,
+            "n_power": 8,
+            "units": 9,
+            "bound_by": "resolution",
+            "rows": 9,
+            "median_units_needed": 8.5,
+            "min_units_needed": 4,
+            "max_units_needed": 13,
+            "shortfall_vs_positions": 0
+          },
+          "30pct": {
+            "n_floor": 9,
+            "n_power": 5,
+            "units": 9,
+            "bound_by": "resolution",
+            "rows": 9,
+            "median_units_needed": 5.5,
+            "min_units_needed": 3,
+            "max_units_needed": 7,
+            "shortfall_vs_positions": 0
+          }
+        }
+      },
+      "uci402": {
+        "n_positions": 7,
+        "n_rows_test": 259,
+        "rows_per_position": 37.0,
+        "icc": 0.36547342035024244,
+        "deff": 13.522521068191125,
+        "n_eff": 19.153233239121572,
+        "n_eff_balanced": 18.294780737329994,
+        "ceiling": 19.153239634476627,
+        "ceiling_utilisation": 0.9551794415185318,
+        "ceiling_utilisation_reported": 0.9999996660953877,
+        "n_floor_at_m": 9,
+        "above_floor": false,
+        "median_sd_diff": 0.3198713345345744,
+        "median_baseline_mean": 4.300287976246293,
+        "targets": {
+          "10pct": {
+            "n_floor": 9,
+            "n_power": 7,
+            "units": 9,
+            "bound_by": "resolution",
+            "rows": 9,
+            "median_units_needed": 7,
+            "min_units_needed": 2,
+            "max_units_needed": 31,
+            "shortfall_vs_positions": 2
+          },
+          "20pct": {
+            "n_floor": 9,
+            "n_power": 4,
+            "units": 9,
+            "bound_by": "resolution",
+            "rows": 9,
+            "median_units_needed": 4,
+            "min_units_needed": 2,
+            "max_units_needed": 10,
+            "shortfall_vs_positions": 2
+          },
+          "30pct": {
+            "n_floor": 9,
+            "n_power": 3,
+            "units": 9,
+            "bound_by": "resolution",
+            "rows": 9,
+            "median_units_needed": 3,
+            "min_units_needed": 2,
+            "max_units_needed": 6,
+            "shortfall_vs_positions": 2
+          }
+        }
+      }
+    },
+    "n_above_floor": 1,
+    "n_datasets": 4
+  }
+}

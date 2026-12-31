@@ -1,0 +1,455 @@
+{
+  "corpus_query": "OpenAlex works matching 'UJIIndoorLoc', open access, published 2021 or later, sorted by citations; landing pages on mdpi.com were screened for a numeric comparison table on the UJIIndoorLoc dataset.",
+  "reporting": {
+    "n_papers": 8,
+    "n_values": 41,
+    "papers_reporting_test": 0,
+    "papers_reporting_dispersion": 0,
+    "papers_reporting_ci": 0,
+    "distinct_partitions": [
+      "80/20 training/validation split of the training data",
+      "building 0 as validation subset; 5-fold CV on single-floor subsets",
+      "k-means-derived validation set (K=110) drawn from the all-training data; the random split gives 13.1 m vs 12.4 m (their Table 9)",
+      "official training re-split 85/15 into train/validation (16,946 / 2,991); official validation (1,111) used as test",
+      "official training/testing files (19,937 / 1,111)",
+      "official training/validation files (19,937 / 1,111)",
+      "training split 70:30 into train/validation, validation used as test; single floor (building 1, floor 2)"
+    ],
+    "n_distinct_partitions": 7,
+    "papers_with_own_method": 7
+  },
+  "dispersion": {
+    "CCpos": {
+      "n_papers": 3,
+      "min": 12.4,
+      "max": 12.4,
+      "ratio": 1.0,
+      "spread_pct_of_min": 0.0,
+      "values": [
+        {
+          "paper": "ccpos2021",
+          "label": "CCpos",
+          "value": 12.4,
+          "table": "Table 10"
+        },
+        {
+          "paper": "semtcaeloc2026",
+          "label": "CCpos (2021)",
+          "value": 12.4,
+          "table": "Table 7"
+        },
+        {
+          "paper": "xgbloc2022",
+          "label": "CCpos",
+          "value": 12.4,
+          "table": "Table 8"
+        }
+      ]
+    },
+    "CNNLoc": {
+      "n_papers": 2,
+      "min": 11.78,
+      "max": 16.9,
+      "ratio": 1.43,
+      "spread_pct_of_min": 43.5,
+      "values": [
+        {
+          "paper": "ccpos2021",
+          "label": "CNNloc",
+          "value": 16.9,
+          "table": "Table 10"
+        },
+        {
+          "paper": "xgbloc2022",
+          "label": "CNNLoc",
+          "value": 11.78,
+          "table": "Table 8"
+        }
+      ]
+    },
+    "RF": {
+      "n_papers": 2,
+      "min": 10.2,
+      "max": 15.9,
+      "ratio": 1.56,
+      "spread_pct_of_min": 55.9,
+      "values": [
+        {
+          "paper": "ccpos2021",
+          "label": "random forests",
+          "value": 15.9,
+          "table": "Table 10"
+        },
+        {
+          "paper": "xgbloc2022",
+          "label": "RF",
+          "value": 10.2,
+          "table": "Table 8"
+        }
+      ]
+    },
+    "WKNN": {
+      "n_papers": 3,
+      "min": 6.2,
+      "max": 18.4,
+      "ratio": 2.97,
+      "spread_pct_of_min": 196.8,
+      "values": [
+        {
+          "paper": "ccpos2021",
+          "label": "WKNN",
+          "value": 18.4,
+          "table": "Table 10"
+        },
+        {
+          "paper": "xgbloc2022",
+          "label": "WKNN",
+          "value": 6.2,
+          "table": "Table 8"
+        },
+        {
+          "paper": "wknnsa2024",
+          "label": "Euc-WKNN",
+          "value": 8.68,
+          "table": "Table 5 (UJI rows)"
+        }
+      ]
+    },
+    "kNN": {
+      "n_papers": 2,
+      "min": 7.9,
+      "max": 18.6,
+      "ratio": 2.35,
+      "spread_pct_of_min": 135.4,
+      "values": [
+        {
+          "paper": "ccpos2021",
+          "label": "KNN",
+          "value": 18.6,
+          "table": "Table 10"
+        },
+        {
+          "paper": "xgbloc2022",
+          "label": "KNN",
+          "value": 7.9,
+          "table": "Table 8"
+        }
+      ]
+    }
+  },
+  "claims": {
+    "claims": [
+      {
+        "paper": "ccpos2021",
+        "own": 12.4,
+        "reference_baseline": 15.9,
+        "reference_label": "random forests",
+        "best_baseline_in_table": 15.9,
+        "beats_best_listed_baseline": true,
+        "claimed_improvement_pct": 22.0,
+        "baseline_cross_paper_ratio": 1.56
+      },
+      {
+        "paper": "deeplocbox2021",
+        "own": 9.07,
+        "reference_baseline": 6.2,
+        "reference_label": "RTLS@UM",
+        "best_baseline_in_table": 6.2,
+        "beats_best_listed_baseline": false,
+        "claimed_improvement_pct": -46.3,
+        "baseline_cross_paper_ratio": null
+      },
+      {
+        "paper": "semtcaeloc2026",
+        "own": 5.23,
+        "reference_baseline": 6.79,
+        "reference_label": "LCVAE-CNN (2025)",
+        "best_baseline_in_table": 6.79,
+        "beats_best_listed_baseline": true,
+        "claimed_improvement_pct": 23.0,
+        "baseline_cross_paper_ratio": null
+      },
+      {
+        "paper": "xgbloc2022",
+        "own": 4.93,
+        "reference_baseline": 6.2,
+        "reference_label": "WKNN",
+        "best_baseline_in_table": 6.2,
+        "beats_best_listed_baseline": true,
+        "claimed_improvement_pct": 20.5,
+        "baseline_cross_paper_ratio": 2.97
+      },
+      {
+        "paper": "feataug2025",
+        "own": 7.135,
+        "reference_baseline": 8.191,
+        "reference_label": "MLP without FALoc (Baseline)",
+        "best_baseline_in_table": 7.808,
+        "beats_best_listed_baseline": true,
+        "claimed_improvement_pct": 8.6,
+        "baseline_cross_paper_ratio": null
+      },
+      {
+        "paper": "wknnsa2024",
+        "own": 6.53,
+        "reference_baseline": 6.77,
+        "reference_label": "APD-WKNN",
+        "best_baseline_in_table": 6.77,
+        "beats_best_listed_baseline": true,
+        "claimed_improvement_pct": 3.5,
+        "baseline_cross_paper_ratio": null
+      }
+    ],
+    "excluded_subsets": [
+      {
+        "paper": "gpaug2024",
+        "own": 3.4,
+        "reference_baseline": 3.47,
+        "reference_label": "s-GAN with augmentation",
+        "best_baseline_in_table": 3.47,
+        "beats_best_listed_baseline": true,
+        "claimed_improvement_pct": 2.0,
+        "baseline_cross_paper_ratio": null
+      }
+    ],
+    "median_claimed_improvement_pct": 20.5,
+    "median_baseline_ratio": 2.97
+  },
+  "reversals": {
+    "n_reversed_pairs": 8,
+    "pairs": {
+      "CCpos vs CNNLoc": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "CCpos": 12.4,
+                "CNNLoc": 16.9
+              },
+              "xgbloc2022": {
+                "CCpos": 12.4,
+                "CNNLoc": 11.78
+              }
+            }
+          }
+        ]
+      },
+      "CCpos vs RF": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "CCpos": 12.4,
+                "RF": 15.9
+              },
+              "xgbloc2022": {
+                "CCpos": 12.4,
+                "RF": 10.2
+              }
+            }
+          }
+        ]
+      },
+      "CCpos vs WKNN": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "CCpos": 12.4,
+                "WKNN": 18.4
+              },
+              "xgbloc2022": {
+                "CCpos": 12.4,
+                "WKNN": 6.2
+              }
+            }
+          }
+        ]
+      },
+      "CCpos vs kNN": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "CCpos": 12.4,
+                "kNN": 18.6
+              },
+              "xgbloc2022": {
+                "CCpos": 12.4,
+                "kNN": 7.9
+              }
+            }
+          }
+        ]
+      },
+      "CNNLoc vs WKNN": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "CNNLoc": 16.9,
+                "WKNN": 18.4
+              },
+              "xgbloc2022": {
+                "CNNLoc": 11.78,
+                "WKNN": 6.2
+              }
+            }
+          }
+        ]
+      },
+      "CNNLoc vs kNN": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "CNNLoc": 16.9,
+                "kNN": 18.6
+              },
+              "xgbloc2022": {
+                "CNNLoc": 11.78,
+                "kNN": 7.9
+              }
+            }
+          }
+        ]
+      },
+      "RF vs WKNN": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "RF": 15.9,
+                "WKNN": 18.4
+              },
+              "xgbloc2022": {
+                "RF": 10.2,
+                "WKNN": 6.2
+              }
+            }
+          }
+        ]
+      },
+      "RF vs kNN": {
+        "comparisons": [
+          {
+            "papers": [
+              "ccpos2021",
+              "xgbloc2022"
+            ],
+            "values": {
+              "ccpos2021": {
+                "RF": 15.9,
+                "kNN": 18.6
+              },
+              "xgbloc2022": {
+                "RF": 10.2,
+                "kNN": 7.9
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "noise_floor": {
+    "n_test_instances": 65,
+    "winner": "RIDGE",
+    "winner_mean": 6.497584609038304,
+    "comparisons": {
+      "NN1": {
+        "mean_diff": -0.07099659483682129,
+        "sd_paired_diff": 0.6506269400338809,
+        "sd_over_mean": 0.1001336618424087,
+        "mde_80_n7": 0.8592951617094304,
+        "mde_80_n21": 0.4341698733245274,
+        "mde_80_n65": 0.22996013506415725
+      },
+      "KNN3": {
+        "mean_diff": -0.16201311637403623,
+        "sd_paired_diff": 1.172688306510504,
+        "sd_over_mean": 0.1804806519763152,
+        "mde_80_n7": 1.5487913671776756,
+        "mde_80_n21": 0.7825466517883606,
+        "mde_80_n65": 0.4144795500464065
+      },
+      "KNN5": {
+        "mean_diff": -0.31507835501001275,
+        "sd_paired_diff": 1.559368292490377,
+        "sd_over_mean": 0.2399919949208905,
+        "mde_80_n7": 2.0594868527735724,
+        "mde_80_n21": 1.0405820791582587,
+        "mde_80_n65": 0.5511492394353942
+      },
+      "KNN7": {
+        "mean_diff": -0.3740206201772983,
+        "sd_paired_diff": 1.7547505305724647,
+        "sd_over_mean": 0.2700619747423623,
+        "mde_80_n7": 2.317531826839902,
+        "mde_80_n21": 1.1709626034469474,
+        "mde_80_n65": 0.6202059032374719
+      },
+      "WKNN": {
+        "mean_diff": -0.27433274955662584,
+        "sd_paired_diff": 1.4032274391095605,
+        "sd_over_mean": 0.21596139543264056,
+        "mde_80_n7": 1.853268709011603,
+        "mde_80_n21": 0.9363877238959292,
+        "mde_80_n65": 0.49596220440328276
+      },
+      "GKNN": {
+        "mean_diff": -0.10922830292095176,
+        "sd_paired_diff": 0.7220662619966796,
+        "sd_over_mean": 0.11112841239377894,
+        "mde_80_n7": 0.9536464096230792,
+        "mde_80_n21": 0.4818420483582929,
+        "mde_80_n65": 0.25520992894235345
+      },
+      "COS": {
+        "mean_diff": -0.07099659483682129,
+        "sd_paired_diff": 0.6506269400338809,
+        "sd_over_mean": 0.1001336618424087,
+        "mde_80_n7": 0.8592951617094304,
+        "mde_80_n21": 0.4341698733245274,
+        "mde_80_n65": 0.22996013506415725
+      }
+    },
+    "sd_pooled": 1.2084839689920064,
+    "relative_mde": {
+      "7": 24.56401053271692,
+      "14": 15.546406020339631,
+      "21": 12.411280566407287,
+      "42": 8.347825153240903,
+      "65": 6.573693687025646
+    },
+    "n_required_for_20pct_improvement": 10
+  }
+}

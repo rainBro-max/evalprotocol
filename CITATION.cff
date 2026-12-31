@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "EvalProtocol: evaluation protocol and design-effect analysis for indoor-localisation benchmarks"
-abstract: "An executable evaluation toolkit for stochastic localisation algorithms: truth isolation, disjoint splits, budget parity, paired inference and claim auditing, together with design-effect analysis (ICC(1), Kish DEFF, effective sample size), minimum detectable improvement and exact-test resolvability. Companion software to the finding paper 'Rows are not replicates: design effects, effective sample sizes and the resolution limit of paired tests in indoor-localisation benchmarks'."
+abstract: "An executable evaluation toolkit for stochastic localisation algorithms: truth isolation, disjoint splits, budget parity, paired inference and claim auditing, together with design-effect analysis (ICC(1), Kish DEFF, effective sample size), the closed-form resolvability boundary of the exact paired test, the ceiling G/rho on effective sample size and the resulting design equation max(floor(1 + log2(m/alpha)) + 1, n_power), minimum detectable improvement, and a calibrated positive control. Companion software to the finding paper 'Rows are not replicates: design effects, effective sample sizes and the resolution limit of paired tests in indoor-localisation benchmarks'."
 type: software
 authors:
   - family-names: "Han"
     given-names: "Wuwei"
-version: 0.2.0
+version: 0.3.0
 date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/rainBro-max/evalprotocol"

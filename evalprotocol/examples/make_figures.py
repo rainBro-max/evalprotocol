@@ -8,6 +8,7 @@ result JSON written by the study scripts:
     fig3_bootstrap       iid-bootstrap coverage and sd-ratio vs theory
     fig4_resolvability   region where the exact paired test can reject at all
     fig5_mde             smallest detectable improvement against units
+    fig6_design_equation rows frontier and the positive control across k units
 
 Run:  python -m evalprotocol.examples.make_figures
 """
@@ -30,6 +31,8 @@ OUTDIR = os.path.join("output", "figures")
 DESIGN = os.path.join("output", "evalprotocol_design", "design_effect.json")
 DESIGN_PUBLIC = os.path.join("output", "evalprotocol_design_public", "design_effect.json")
 GRAN = os.path.join("output", "evalprotocol_design", "granularity_icc.json")
+DESIGN_EQ = os.path.join("output", "evalprotocol_design", "design_equation.json")
+POSITIVE = os.path.join("output", "evalprotocol_design", "positive_case.json")
 
 DS_ORDER = ["acl_uwb", "acl_ble", "uji", "uci402"]
 DS_LABEL = {"acl_uwb": "ACL UWB", "acl_ble": "ACL BLE",
@@ -131,6 +134,18 @@ def fig_design_effect(author, public, outdir):
         i = DS_ORDER.index(c["dataset"])
         ax.scatter(c["n_rows"], c["n_eff"], s=14, color=SHADE[i], alpha=0.85,
                    linewidths=0, label=DS_LABEL[c["dataset"]] if False else "_nolegend_")
+    # The one cell whose n_eff sits orders of magnitude above the rest: RANSAC
+    # on ACL BLE, where per-row inlier rejection removes the spatial correlation.
+    # Label it, otherwise the text and the picture disagree.
+    by_ne = sorted(cells, key=lambda c: c["n_eff"], reverse=True)
+    if len(by_ne) > 1 and by_ne[0]["n_eff"] > 3.0 * by_ne[1]["n_eff"]:
+        exc = by_ne[0]
+        ax.annotate(f"{exc['algo']} on {DS_LABEL[exc['dataset']]}\n"
+                    f"ICC {exc['icc']:.3f}, n_eff {exc['n_eff']:.0f}",
+                    xy=(exc["n_rows"], exc["n_eff"]),
+                    xytext=(0.97, 0.80), textcoords="axes fraction",
+                    ha="right", va="top", fontsize=6.2, color="#444444",
+                    arrowprops=dict(arrowstyle="-", lw=0.6, color="#777777"))
     xs = [c["n_rows"] for c in cells]
     lo, hi = min(xs) * 0.8, max(xs) * 1.3
     ax.plot([lo, hi], [lo, hi], color=GRID, lw=0.9, ls="--")
@@ -301,6 +316,65 @@ def fig_mde(author, outdir):
     return _save(fig, "fig5_mde", outdir)
 
 
+# --------------------------------------------------------------------------
+# Figure 6: rows frontier and the positive control
+# --------------------------------------------------------------------------
+def fig_design(eq, pos, outdir):
+    plt.rcParams.update(RC)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9))
+
+    target = 20.0
+    for j, rho in enumerate((0.5, 0.8, 0.9)):
+        xs, ys = [], []
+        for G in range(9, int(target) + 1):
+            if G <= target * rho + 1e-9:
+                continue
+            r = max(1.0, target * (1.0 - rho) / (G - target * rho))
+            xs.append(G)
+            ys.append(G * r)
+        ax1.plot(xs, ys, color=SHADE[j], lw=1.3, label=f"rho = {rho}")
+    ax1.axhline(target, color="#777777", lw=0.8, ls=":")
+    ax1.axvline(target, color="#777777", lw=0.8, ls=":")
+    ax1.annotate("one row per position\n(20 rows, G = 20)", xy=(target, target),
+                 xytext=(-58, 26), textcoords="offset points", fontsize=6.2,
+                 arrowprops=dict(arrowstyle="-", lw=0.6, color=INK))
+    ax1.set_yscale("log")
+    ax1.set_xlim(9, target + 0.5)
+    ax1.set_xlabel("independent positions G")
+    ax1.set_ylabel("rows needed for n_eff = 20")
+    ax1.set_title("(a) rows cannot replace positions")
+    ax1.legend(frameon=False, loc="upper right", handlelength=1.2)
+    ax1.grid(color=GRID, lw=0.4, alpha=0.5)
+
+    if pos:
+        ks = [c["k_units"] for c in pos["curve"]]
+        pw = [c["exact_wilcoxon_p"] for c in pos["curve"]]
+        ph = [c["holm_p_optimistic"] for c in pos["curve"]]
+        row = [max(c["naive_welch_row_p"], 1e-16) for c in pos["curve"]]
+        ax2.plot(ks, pw, marker="o", ms=3, color=SHADE[0], lw=1.2,
+                 label="exact Wilcoxon p")
+        ax2.plot(ks, ph, marker="s", ms=3, color=SHADE[1], lw=1.2,
+                 label="Holm-adjusted (m = 8)")
+        ax2.plot(ks, row, marker="^", ms=3, color=SHADE[3], lw=1.2,
+                 label="row-level Welch p")
+        ax2.axhline(0.05, color="#777777", lw=0.8, ls="--")
+        ax2.axhline(0.05 / 8.0, color="#777777", lw=0.8, ls=":")
+        ax2.text(0.98, 0.05, " alpha", transform=ax2.get_yaxis_transform(),
+                 va="bottom", ha="right", fontsize=6.0, color="#555555")
+        ax2.axvline(9, color="#8a1f1f", lw=0.9, ls="-.")
+        ax2.text(9.4, 2e-13, "boundary\nn = 9", fontsize=6.2, color="#8a1f1f")
+        ax2.set_yscale("log")
+        ax2.set_ylim(1e-17, 3.0)
+        ax2.set_xlabel("independent units k")
+        ax2.set_ylabel("p-value")
+        ax2.set_title("(b) positive control: 92% effect, 65 real units")
+        ax2.legend(frameon=False, loc="upper right",
+                   bbox_to_anchor=(1.0, 0.86), handlelength=1.2, fontsize=6.2)
+        ax2.grid(color=GRID, lw=0.4, alpha=0.5)
+    fig.tight_layout()
+    return _save(fig, "fig6_design_equation", outdir)
+
+
 def main(outdir: str = OUTDIR) -> List[str]:
     os.makedirs(outdir, exist_ok=True)
     author = _load(DESIGN)
@@ -314,6 +388,10 @@ def main(outdir: str = OUTDIR) -> List[str]:
     if gran:
         paths += fig_granularity(gran, outdir)
     paths += fig_resolvability(outdir)
+    eq = _load(DESIGN_EQ)
+    pos = _load(POSITIVE)
+    if eq is not None:
+        paths += fig_design(eq, pos, outdir)
     for p in paths:
         print("wrote", p)
     return paths

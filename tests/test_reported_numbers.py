@@ -177,7 +177,7 @@ def test_packaging_points_at_the_new_paper_not_the_superseded_one():
     with open(cff_path, encoding="utf-8") as fh:
         raw = fh.read()
     cff = yaml.safe_load(raw)
-    assert cff["version"] == "0.2.0"
+    assert cff["version"] == "0.3.0"
     assert "design-effect" in cff["title"].lower()
     assert "measurement science and technology" not in raw.lower()
     assert "under review" not in raw.lower()
@@ -206,3 +206,51 @@ def test_filter_effect_negative_control_keeps_icc_high():
     assert ble["drop_worst"]["icc"] > 0.5
     assert uwb["drop_worst"]["icc"] > 0.4
     assert ble["drop_worst"]["mean_abs_error_m"] < ble["plain"]["mean_abs_error_m"]
+
+
+def test_design_equation_and_positive_control_match_json():
+    eq_p = os.path.join(ROOT, "output", "evalprotocol_design",
+                        "design_equation.json")
+    pos_p = os.path.join(ROOT, "output", "evalprotocol_design",
+                         "positive_case.json")
+    if not (os.path.exists(eq_p) and os.path.exists(pos_p)):
+        pytest.skip("design-equation outputs not generated in this checkout")
+    with open(eq_p, encoding="utf-8") as fh:
+        eq = json.load(fh)
+    with open(pos_p, encoding="utf-8") as fh:
+        pos = json.load(fh)
+
+    # closed forms verified numerically
+    assert eq["floor"]["level_is_zero_exactly_below_min_pairs"] is True
+    assert eq["ceiling"]["never_exceeds_ceiling"] is True
+    assert eq["ceiling"]["rows_formula_is_minimal"] is True
+
+    ds = eq["application"]["datasets"]
+    assert ds["uji"]["targets"]["10pct"]["n_power"] == 22
+    assert ds["acl_uwb"]["targets"]["20pct"]["n_power"] == 25
+    assert ds["acl_ble"]["targets"]["20pct"]["n_power"] == 39
+    assert ds["uji"]["targets"]["20pct"]["bound_by"] == "resolution"
+    for v in ds.values():
+        assert 0.95 <= v["ceiling_utilisation"] <= 1.0 + 1e-9
+
+    # positive control: supported at 65, blind at 8, boundary at 9
+    assert pos["protocol_verdict"]["significant"] is True
+    assert f"{pos['effect_pct']:.1f}%" == "92.1%"
+    by_k = {c["k_units"]: c for c in pos["curve"]}
+    assert by_k[5]["label"] == "unresolved"
+    for k in (6, 7, 8):
+        assert by_k[k]["label"] == "resolution_limited"
+    for k in (9, 12, 65):
+        assert by_k[k]["label"] == "supported"
+    assert by_k[8]["naive_welch_row_p"] < 1e-10
+    assert by_k[8]["holm_p_optimistic"] == pytest.approx(0.0625)
+
+    if README is None:
+        pytest.skip("no README in this checkout")
+    assert "92.1%" in README
+    assert "4.3e-19" in README
+    assert "22 positions for a 10% improvement on UJIIndoorLoc" in README
+    assert "25 / 39 on ACL UWB / BLE" in README
+    assert "96-100% of `G / rho`" in README
+    assert "illustrative sample" in README
+    assert "every published ranking" not in README

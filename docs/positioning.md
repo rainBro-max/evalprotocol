@@ -15,7 +15,7 @@ cannot support, plus the operational rules that follow.
 Preferred: 1. Fits an instrumentation/measurement-science venue (TIM reads
 "measurement", "effective sample size", "resolution limit" as its own vocabulary).
 
-## Abstract (draft, 212 words)
+## Abstract (draft, 216 words)
 
 Accuracy tables in indoor-localisation papers are compared row by row: hundreds
 or thousands of test measurements enter a significance test as if independent.
@@ -26,16 +26,16 @@ measure how much of a benchmark's row count is real. Intra-class correlation
 ranges 0.015-1.000 and the resulting design effect 6.5-607: 259-4,289 test rows
 carry the information of 7.1-414.5 independent units (median 19; 31 of 32 cells
 fall in 7-86), and row-level standard errors are 2.5-24.6 times too small, which
-bootstrap on the same data confirms
-(row-level 95% intervals cover 4.3-76.9% of the unit-level distribution instead
-of 95%). Of 28 baseline comparisons, 16 are unresolved, 4 are pseudo-replicated and
-8 are resolution-limited -- their evidence survives the design-effect correction
-but the rank test cannot resolve it: the exact paired Wilcoxon test cannot return a p-value below 2^(1-n),
-so with 7 units the Holm threshold (0.0073) is below the attainable floor
-(0.0156). The boundary is closed-form, n >= floor(1 + log2(m/alpha)) + 1, and
-gives a planning rule a benchmark designer can apply before collecting data.
-We recommend reporting independent units, n_eff, DEFF and the minimum detectable
-improvement alongside any accuracy comparison.
+bootstrap on the same data confirms. Of 28 baseline comparisons, 16 are
+unresolved, 4 are pseudo-replicated and 8 are resolution-limited: the exact
+paired test cannot return a p-value below 2^(1-n), so with 7 units the Holm
+threshold (0.0073) is below the attainable floor (0.0156). We close the design
+with two bounds: a benchmark needs at least max(floor(1 + log2(m/alpha)) + 1,
+n_power) independent units, and with G positions no number of rows buys more
+than G/rho effective units. A positive control on 65 real units certifies a
+92% effect that the same data truncated to 8 units cannot resolve. We recommend
+reporting independent units, n_eff, DEFF and the minimum detectable improvement
+alongside any accuracy comparison.
 
 ## Contributions
 
@@ -52,7 +52,22 @@ improvement alongside any accuracy comparison.
    independent units are needed before the exact two-sided paired test can
    reject at all; below it power is zero for every effect size. At alpha = 0.05
    and m = 7 the boundary is n = 9, while three of the four benchmarks supply 7.
-4. **Where the effect comes from.** Granularity ladder and variance
+4. **A ceiling, and a design equation that closes the loop.**  With G
+   independent positions, n_eff = G r / (1 + (r - 1) rho) is increasing in the
+   rows per position r but bounded by G / rho, so no number of rows lets a
+   design resolve an effect smaller than MDE(G / rho); the rows needed to
+   reach T effective units are N_min = G T (1 - rho) / (G - T rho), finite only
+   for T < G / rho and cheapest at one row per position.  Combined with the
+   floor, a benchmark must supply at least max(floor(1 + log2(m/alpha)) + 1,
+   n_power) independent units; the discrete attainable p-values also make the
+   exact test conservative just above the boundary (at 9 units and m = 7 the
+   realised level is 0.0039 against a 0.0073 threshold).  A positive control
+   shows the diagnostic in both directions: on 65 real units a 92% improvement
+   is certified (Holm p = 4.3e-19); truncating the same data to 8 units
+   (235 rows) makes the exact test blind to it (Holm p = 0.0625) while the
+   row-level test still reports p < 0.001.  The switch happens at 9 units, the
+   closed-form boundary.
+5. **Where the effect comes from.** Granularity ladder and variance
    decomposition locate the correlation in the measurement position / space
    (39-84% of position-error variance) and in the row-by-anchor interaction
    (94% of UWB ranging-residual variance), i.e. the error is a property of where
@@ -66,7 +81,7 @@ improvement alongside any accuracy comparison.
    DEFF is therefore a property of the data-solver pair and must be reported with
    the solver; a degenerate chain can make it vanish without the rows becoming
    informative, while ordinary per-row cleaning does not move it.
-5. **Reporting rules.** Report the number of independent units, n_eff, DEFF and
+6. **Reporting rules.** Report the number of independent units, n_eff, DEFF and
    the minimum detectable improvement at the observed unit count (table in
    README); a claim below the resolvability boundary should be reported as
    unresolved, not as "no difference".
@@ -114,7 +129,8 @@ What this study adds, and what a reviewer should be asked to judge, is narrower:
 | 5 Resolvability boundary | p_min(n) = 2^(1-n), min_pairs(alpha, m), shortfall in units | Fig. 4 |
 | 6 Planning | MDE vs n curves, units needed for 15/20% | Fig. 5 |
 | 7 Where the effect comes from | granularity ladder with bootstrap CIs, variance shares | Fig. 2 |
-| 8 Discussion | reporting rules; limits (single-implementation audit; sub-domain) | — |
+| 8 Design equation | floor, ceiling, effective level; positive control on 65 vs 8 units | Table 4 (design targets) |
+| 9 Discussion | reporting rules; limits (illustrative audit sample; sub-domain) | — |
 
 ## Open decisions for the author
 

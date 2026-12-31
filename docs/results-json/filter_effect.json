@@ -1,0 +1,50 @@
+{
+ "cases": [
+  {
+   "dataset": "acl_uwb",
+   "n_test_positions": 7,
+   "n_rows": 616,
+   "variants": {
+    "plain": {
+     "icc": 0.5067706532285208,
+     "deff": 43.4384772628172,
+     "n_eff": 14.18097591849262,
+     "se_inflation": 6.590787302198213,
+     "mean_abs_error_m": 1.110482989582022,
+     "median_abs_error_m": 1.1524776568253463
+    },
+    "drop_worst": {
+     "icc": 0.6215275201886513,
+     "deff": 53.048557598395625,
+     "n_eff": 11.612002811903599,
+     "se_inflation": 7.283444075325603,
+     "mean_abs_error_m": 1.1322350589771188,
+     "median_abs_error_m": 1.1302087682482425
+    }
+   }
+  },
+  {
+   "dataset": "acl_ble",
+   "n_test_positions": 7,
+   "n_rows": 4289,
+   "variants": {
+    "plain": {
+     "icc": 0.7374186529369313,
+     "deff": 447.95387567345455,
+     "n_eff": 9.57464648241275,
+     "se_inflation": 21.164920875671957,
+     "mean_abs_error_m": 7.835049711850229,
+     "median_abs_error_m": 7.820224082796217
+    },
+    "drop_worst": {
+     "icc": 0.7122650382792134,
+     "deff": 432.7081187161442,
+     "n_eff": 9.911993361080375,
+     "se_inflation": 20.801637404688705,
+     "mean_abs_error_m": 6.725807753935831,
+     "median_abs_error_m": 6.321710565052703
+    }
+   }
+  }
+ ]
+}

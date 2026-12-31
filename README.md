@@ -92,6 +92,14 @@ python -m evalprotocol.examples.headline_numbers
 # re-solve (~1 min); ICC does not move
 python -m evalprotocol.examples.filter_effect
 
+# Design equation: attainable p-values, the effective level, the ceiling
+# G / rho and the rows frontier, verified and applied to the four data sets (~45 s)
+python -m evalprotocol.examples.design_equation
+
+# Positive control on UJIIndoorLoc: a 92% improvement certified at 65 units,
+# unresolvable once the same data is truncated to 8 units (~5 min)
+python -m evalprotocol.examples.positive_case
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -102,7 +110,9 @@ Outputs are written to `output/evalprotocol_demo/`, `output/evalprotocol_acl/`,
 `output/evalprotocol_design/`,
 including the main and inference tables, the auto-generated methods paragraph, the
 claim audit, the manifest, per-instance raw results, and `case_study.json` / `summary.json` — the
-machine-readable source of every number quoted in the paper.
+machine-readable source of every number quoted in the paper.  Copies of the
+headline result JSON files are committed under `docs/results-json/` so that every
+quoted number can be checked without running the code.
 
 ### Key results
 
@@ -270,11 +280,52 @@ six different partitions of the same benchmark, the same-named baselines differi
 paired-difference dispersion on the same benchmark is 1.21 m (18.6% of the mean), so a
 20% improvement would be detectable with about ten paired units. The gap is therefore
 not only comparability: most of the audited benchmarks also supply fewer independent
-units than any corrected test needs.
+units than any corrected test needs.  The corpus is an illustrative sample -- eight
+papers from one benchmark, screened by hand -- not a prevalence estimate for the
+field, and the claims here are scoped to it.
+
+### The design equation: a floor, a ceiling, and the price of a position
+
+The resolution ladder and the MDE are two halves of one planning statement
+(`design.py`, `design_equation.py`).  The **floor** is the exact test's own
+discreteness: with `n` units the two-sided Wilcoxon p-value can only take
+attainable values whose minimum is `2^(1-n)`, so against a Holm threshold
+`alpha/m` the level the test actually realises is zero below
+`floor(1 + log2(m/alpha)) + 1` units and, being discrete, conservative just
+above it -- at `n = 9, m = 7` the realised level is 0.0039 against a 0.0073
+threshold; at `n = 7` with one baseline it is 0.0469 against 0.05.  The
+**ceiling** is the design's: with `G` positions and `r` rows each,
+`n_eff = G r / (1 + (r-1) rho)` increases with `r` but stays below `G / rho`,
+so no number of rows lets a benchmark resolve an effect smaller than
+`MDE(sd, G / rho)`; the rows needed to reach `T` effective units are
+`N_min = G T (1 - rho) / (G - T rho)`, finite only for `T < G / rho` and
+cheapest at one row per position.  On the four benchmarks the observed `n_eff`
+already sits at 96-100% of `G / rho` (ACL UWB 12.5 of 12.6, ACL BLE 7.0 of
+7.0, UJIIndoorLoc 86.0 of 87.2, UCI-402 18.3 of 19.2): the rows are spent,
+and what remains is positions.  The design equation therefore asks a benchmark
+for `max(floor(1 + log2(m/alpha)) + 1, n_power)` independent units -- 22
+positions for a 10% improvement on UJIIndoorLoc, 25 / 39 on ACL UWB / BLE for
+20%, and 9 on UCI-402 where the floor binds (it supplies 7).
+
+A positive control shows the diagnostic in both directions (`positive_case.py`,
+a 60 m offset predictor, 92.1% worse than the best learner on UJIIndoorLoc):
+
+| units | rows | exact Wilcoxon p | Holm p (m = 8) | row-level Welch p | verdict |
+|---|---|---|---|---|---|
+| 5 | 131 | 0.0625 | 0.50 | < 1e-300 | unresolved |
+| 7 | 197 | 0.0156 | 0.125 | < 1e-300 | resolution-limited |
+| 8 | 235 | 0.0078 | 0.0625 | < 1e-300 | resolution-limited |
+| 9 | 273 | 0.0039 | 0.0313 | < 1e-300 | supported |
+| 65 | 1,598 | 5.4e-20 | 4.3e-19 | < 1e-300 | supported |
+
+The same 92% effect switches from "cannot be resolved" to "supported" at 9
+units -- exactly the closed-form boundary for m = 8 -- while the row-level test
+calls every rung significant, including the 5-unit design with 131 rows.
+Below the boundary a benchmark is not reporting a weak effect; it is blind.
 
 ## Figures
 
-Five vector figures (PDF + 300-dpi PNG) are produced by
+Six vector figures (PDF + 300-dpi PNG) are produced by
 `python -m evalprotocol.examples.make_figures` into `output/figures`; a copy with
 full captions sits in `docs/figures/`.
 
@@ -285,9 +336,11 @@ full captions sits in `docs/figures/`.
 | `fig3_bootstrap` | coverage of a row-level 95% CI; observed sd ratio against 1/sqrt(DEFF) |
 | `fig4_resolvability` | region of (n units, m baselines) where the exact paired test can reject at all |
 | `fig5_mde` | minimum detectable improvement against number of independent units |
+| `fig6_design_equation` | rows-versus-positions frontier; positive control across k units |
 
 ![Design effects](docs/figures/fig1_design_effect.png)
 ![Granularity ladder](docs/figures/fig2_granularity.png)
+![Design equation and positive control](docs/figures/fig6_design_equation.png)
 
 ## Public data sets
 

@@ -150,3 +150,59 @@ def test_headline_table_runs():
     text = headline_numbers.format_table()
     assert "author track" in text and "public track" in text
     assert "414.5" in text and "20 cells" in text
+
+
+def test_packaging_points_at_the_new_paper_not_the_superseded_one():
+    if README is None:
+        pytest.skip("no README in this checkout")
+    assert "docs/positioning.md" in README
+    assert "placeholder author" not in README.lower()
+    assert "superseded" in README
+
+    pos_raw = _read("evalprotocol-release/docs/positioning.md",
+                    "docs/positioning.md",
+                    "output/tim_draft/positioning.md")
+    assert pos_raw is not None
+    pos = _flat(pos_raw)
+    assert "arXiv:2606.26422" in pos and "arXiv:2608.21262" in pos
+    assert "to be re-checked" not in pos
+    assert "Anglin" in pos and "Noonan" in pos
+
+    yaml = pytest.importorskip("yaml")
+    cff_path = next((os.path.join(ROOT, rel) for rel in
+                     ("CITATION.cff", "evalprotocol-release/CITATION.cff")
+                     if os.path.exists(os.path.join(ROOT, rel))), None)
+    if cff_path is None:
+        pytest.skip("CITATION.cff not in this checkout")
+    with open(cff_path, encoding="utf-8") as fh:
+        raw = fh.read()
+    cff = yaml.safe_load(raw)
+    assert cff["version"] == "0.2.0"
+    assert "design-effect" in cff["title"].lower()
+    assert "measurement science and technology" not in raw.lower()
+    assert "under review" not in raw.lower()
+    # working title in the positioning draft and the preferred citation agree
+    lines = pos_raw.splitlines()
+    start = next(i for i, line in enumerate(lines)
+                 if line.strip().startswith("1. **Rows are not replicates"))
+    joined = ""
+    for line in lines[start:]:          # the working title may wrap
+        joined += " " + line.strip()
+        if joined.count("**") >= 2:
+            break
+    title = " ".join(joined.split("**")[1].split())
+    assert cff["preferred-citation"]["title"] == title
+
+
+def test_filter_effect_negative_control_keeps_icc_high():
+    path = os.path.join(ROOT, "output", "evalprotocol_design", "filter_effect.json")
+    if not os.path.exists(path):
+        pytest.skip("filter_effect.json not generated in this checkout")
+    with open(path, encoding="utf-8") as fh:
+        cases = {c["dataset"]: c for c in json.load(fh)["cases"]}
+    ble = cases["acl_ble"]["variants"]
+    uwb = cases["acl_uwb"]["variants"]
+    # dropping the worst-residual anchor does not reproduce the RANSAC collapse
+    assert ble["drop_worst"]["icc"] > 0.5
+    assert uwb["drop_worst"]["icc"] > 0.4
+    assert ble["drop_worst"]["mean_abs_error_m"] < ble["plain"]["mean_abs_error_m"]

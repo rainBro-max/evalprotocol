@@ -88,6 +88,10 @@ python -m evalprotocol.examples.make_figures
 # Every headline number quoted in the text, recomputed from the JSON above
 python -m evalprotocol.examples.headline_numbers
 
+# Negative control for the solver caveat: drop the worst-residual anchor and
+# re-solve (~1 min); ICC does not move
+python -m evalprotocol.examples.filter_effect
+
 # Full test suite
 python -m pytest tests/ -q
 ```
@@ -133,10 +137,18 @@ gives ICC(1) 0.015-1.000 (median 0.705) and Kish design effects of 6.5-607 (medi
 the 259-4,289 test rows carry the information of 7.1-414.5 independent units (median
 19.1), so a row-level standard error is 2.5-24.6 times too small (median 4.7).  For 31 of
 the 32 cells the range is 7.1-86.3; the single exception is RANSAC on ACL BLE (ICC 0.015,
-DEFF 10.3, n_eff 414.5), where per-row inlier rejection strips out the spatial correlation
-that every other solver inherits.  The design effect is therefore a property of the
-processing chain, not only of the data set -- and even that chain leaves DEFF at 10, so
-4,289 rows are worth 415, not 4,289. Bootstrapping
+DEFF 10.3, n_eff 414.5), and that cell is a warning rather than a remedy: its RMSE is
+305.3 m against 1.9-8.2 m for the other seven solvers, so the near-zero correlation comes
+from erratic, essentially random failures, not from cleaner measurements.  A design effect
+must therefore be quoted with the solver that produced the rows; a degenerate chain can
+make it vanish without the rows becoming informative.  It does not vanish under ordinary
+per-row cleaning: in a controlled check (`filter_effect.py`), taking least squares and
+then dropping the single worst-residual anchor before re-solving leaves ICC at 0.62 vs
+0.51 on ACL UWB and 0.71 vs 0.74 on ACL BLE (mean error 7.84 -> 6.73 m on BLE).  For
+every non-degenerate solver the design effect stays between 6.5 and 607 (25-607 on the
+two ranging sets), so 4,289 rows remain worth tens, not thousands.
+
+Bootstrapping
 the same 32 cells on the real data reproduces the formula rather than merely
 illustrating it: a row-level (iid) bootstrap quotes an interval that covers only
 6.8-74.5% of the unit-resampling distribution (nominal 95%, median 35.3%), and its
@@ -327,15 +339,18 @@ MATLAB/WSN testbed.
 
 ## Paper
 
-`paper/methodology_en.tex` is the IMRaD methods paper describing the protocol.
-It reports both demonstrations above; every number is traceable to the generated
-`case_study.json` artifacts.
+The repository is the artefact behind a finding paper in preparation: *Rows are not
+replicates: design effects, effective sample sizes and the resolution limit of paired
+tests in indoor-localisation benchmarks*.  `docs/positioning.md` holds the positioning
+draft (working title, abstract, contribution list, section-figure map).  The earlier
+protocol paper `paper/methodology_en.tex` is superseded: it does not contain the design
+effect, resolvability or attribution results on which the current claims rest.
 
 ## Citation
 
-A `CITATION.cff` file is provided. Once this repository is archived on Zenodo, use the
-Zenodo-issued DOI to cite the software; until then, cite the paper and this repository
-URL. Please replace the placeholder author fields in `CITATION.cff` before archiving.
+`CITATION.cff` (version 0.2.0) carries the software metadata and a `preferred-citation`
+for the paper in preparation.  Archive a release on Zenodo and cite the DOI:
+<https://doi.org/10.5281/zenodo.25049786>.
 
 ## License
 

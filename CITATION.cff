@@ -1,29 +1,29 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "EvalProtocol: An Executable, Truth-Isolated Evaluation Protocol for Stochastic Algorithm Comparison"
-abstract: "A domain-independent evaluation protocol that enforces truth isolation, disjoint splits, budget parity, paired inference and claim auditing as executable code paths."
+title: "EvalProtocol: evaluation protocol and design-effect analysis for indoor-localisation benchmarks"
+abstract: "An executable evaluation toolkit for stochastic localisation algorithms: truth isolation, disjoint splits, budget parity, paired inference and claim auditing, together with design-effect analysis (ICC(1), Kish DEFF, effective sample size), minimum detectable improvement and exact-test resolvability. Companion software to the finding paper 'Rows are not replicates: design effects, effective sample sizes and the resolution limit of paired tests in indoor-localisation benchmarks'."
 type: software
 authors:
   - family-names: "Han"
     given-names: "Wuwei"
-version: 0.1.0
-date-released: "2026-12-10"
+version: 0.2.0
+date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/rainBro-max/evalprotocol"
 url: "https://doi.org/10.5281/zenodo.25049786"
 keywords:
   - evaluation protocol
-  - truth isolation
-  - paired statistical inference
+  - design effect
+  - effective sample size
+  - intra-class correlation
+  - statistical power
+  - indoor localisation
   - reproducibility
-  - selection bias
   - measurement uncertainty
 preferred-citation:
   type: article
-  title: "An Executable, Truth-Isolated Evaluation Protocol for Stochastic Algorithm Comparison: Design, Enforcement, and Claim Auditing"
+  title: "Rows are not replicates: design effects, effective sample sizes and the resolution limit of paired tests in indoor-localisation benchmarks"
   authors:
     - family-names: "Han"
       given-names: "Wuwei"
   year: 2026
-  journal: "Measurement Science and Technology"
-  notes: "Manuscript under review. Replace with volume, issue and DOI after acceptance."

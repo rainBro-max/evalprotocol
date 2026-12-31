@@ -193,8 +193,9 @@ Huber, soft-L1 and Cauchy losses for ranging, and scikit-learn
 `KNeighborsRegressor` / `NearestNeighbors` / `Ridge` for fingerprinting
 (`public_baselines.py`; library versions and exact calls are written to
 `output/evalprotocol_design_public/design_effect.json`; run with
-`python -m evalprotocol.examples.design_effect_study --public`).  The 16 pairs
-reproduce every feature of the 28-pair author track: ICC 0.16-0.87, DEFF 6.5-480,
+`python -m evalprotocol.examples.design_effect_study --public`).  The 20 cells
+(five per data set), compared as 16 winner-versus-baseline pairs, reproduce every
+feature of the 28-pair author track: ICC 0.16-0.87, DEFF 6.5-480,
 SE inflation 2.5-21.9x, n_eff 8.9-86.3, paired-row SE 1.5-22.7x too small, and an
 iid-bootstrap 95% interval covering 4.3-76.9% of the unit-level distribution.  Of
 the 16 pairs, 8 are row-level significant, 1 survives the design-effect correction,
